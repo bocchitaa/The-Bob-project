@@ -9,9 +9,12 @@ knows over 200 tasks. What you say is turned into words on your own PC.
 Free software under the GPL-3.0. The parts of others he uses are in [NOTICE.txt](NOTICE.txt).
 
 ## Install him
-1. Put this folder where it can stay. Everything he needs is kept inside it.
-2. Double-click **Install Bob.bat**. It needs Python 3.11 or newer from python.org and the internet, and takes some minutes.
-3. On the first start he asks for your microphone, your Fish Audio key and your voice ID.
+Download **Bob Setup.exe** from the [releases](../../releases), open it, choose a folder and press Install. It needs no administrator rights.
+Windows may say "Windows protected your PC", because the file is not signed: click "More info", then "Run anyway".
+On the first start he downloads his ears, 210 MB, once.
+
+Or build him from this code: put this folder where it can stay and double-click **Install Bob.bat**. It needs Python 3.11 or
+newer from python.org and takes some minutes. `python setup\build.py` then makes the setup.
 
 He works alone. If Smooth Bocchita Edition is installed too, he shows up on its bar by himself.
 An older Bob's settings, lists, voices and speech models are copied from %LOCALAPPDATA%\BOB once; the old files stay there.
@@ -47,6 +50,7 @@ From then on `check_secrets.py` looks through every commit and stops it if there
 - Everything he can do is on the Tasks page. He answers most of it aloud. What you see at once (tabs, keys, windows,
   settings pages) he only writes, on the bar or as a notification.
 - There is one voice, your Fish Audio one. If that does not work, he writes instead of using another voice.
+- "Quit Bob", "Goodbye Bob" or Ctrl + Alt + B closes him completely.
 - He cannot hear you while he talks. To cut him off, press Print Screen.
 
 ## Bangla
@@ -80,4 +84,5 @@ stays on after a restart. Music and videos you ask for still play with sound.
 The Talk page keeps the last 100 commands and answers, on this PC only. "Clear" deletes them.
 
 ## Remove him
-**Uninstall Bob.bat**, or System > Remove Bob. It keeps your screenshots, Python and the code files.
+Windows Settings > Apps > Bob, or System > Remove Bob in his window. It asks if you want to keep your settings, chat and voices.
+If you built him from the code, use **Uninstall Bob.bat**. Your screenshots always stay.

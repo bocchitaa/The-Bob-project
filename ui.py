@@ -221,7 +221,7 @@ def tell_state(caller, app, on_bar):
                 if state != told or time.time() - when > 2:
                     caller.sendall(state.encode() + b"\n")
                     told, when = state, time.time()
-                time.sleep(0.1)
+                time.sleep(0.2)
     except OSError:
         pass
     finally:
@@ -266,7 +266,7 @@ class App:
                              checked=lambda item: self.values["wake"]),
             pystray.MenuItem("Whisper mode", ask(lambda: self.whisper(not self.values["whisper"])),
                              checked=lambda item: self.values["whisper"]),
-            pystray.MenuItem("Quit Bob", ask(self.quit)))
+            pystray.MenuItem("Quit Bob\tCtrl+Alt+B", ask(self.quit)))
         icon = pystray.Icon("BOB", Image.open(paths.ASSETS / "bob_icon.png"), "Bob", menu)
         icon.run_detached()
         return icon
@@ -336,7 +336,11 @@ class App:
         try:
             self.refresh()
         finally:
-            self.root.after(100, self.tick)
+            self.root.after(100 if self.busy() else 250, self.tick)  # slower while nothing happens
+
+    def busy(self):
+        return bool(self.popup.on or self.splash or self.asked or bob.called or bob.thinking or bob.must_show or bob.come_up
+                    or bob.current_state() not in ("idle", "off") or self.panel and self.panel.window.winfo_exists())
 
     def refresh(self):
         while self.asked:
@@ -372,6 +376,8 @@ class App:
                 self.button.window.attributes("-topmost", True)  # stay above your bar
 
     def remove_bob(self):
+        if remove.SETUP.is_file():
+            return remove.start()  # it asks by itself
         sure = messagebox.askyesno(
             "Remove Bob",
             "Remove Bob from this PC?\n\nThis closes him and deletes BOB.exe, his desktop "

@@ -78,6 +78,7 @@ NO_GAME = "I don't have your game's location yet."
 NO_VOLUME = "What volume would you like, sir?"
 NO_BRAVE = "Nothing is playing in the browser."
 GOOD_NIGHT = "Good night, sir."
+GOODBYE = "Goodbye, sir."
 SOUND_BACK = "The sound is back."
 NO_NUMBERS = "I didn't catch the numbers."
 BY_ZERO = "It's not possible for me, sir."
@@ -91,7 +92,7 @@ MOVED = "Moved."
 LENS = "Google Lens is looking at it, sir."
 ALL_REPLIES = (READY, BAKING, COOK, MIDDAY, EVENING, *YES, *DONE, *ON_IT, *PLAYING,
                SHOT, SHOT_OPEN, NO_SHOT, STOPPED, ASK, NEVER_MIND, PASTE, FAILED,
-               UNKNOWN, NO_GAME, NO_VOLUME, NO_BRAVE, GOOD_NIGHT, SOUND_BACK, NO_NUMBERS, BY_ZERO,
+               UNKNOWN, NO_GAME, NO_VOLUME, NO_BRAVE, GOOD_NIGHT, GOODBYE, SOUND_BACK, NO_NUMBERS, BY_ZERO,
                CLOSED, NOT_OPEN, CANT_CLOSE, NO_VIDEO, PIP_ON, PIP_OFF, MOVED, LENS, *tasks.FIXED, *skills.FIXED)
 
 # You see for yourself that these are done: in whisper mode he does not come up for them
@@ -877,6 +878,13 @@ on_quit = None               # ui.py puts "close Bob" here
 on_whisper = None            # and "whisper mode on or off" here
 
 
+# "Quit Bob" closes him completely. Only these exact words, so "close the game" can never do it.
+QUIT = re.compile(r"\W*(?:hey |ok |okay )?(?:bob\W+)?(?:(?:quit|close|exit|goodbye|good bye|bye|bye bye|shut down|turn off|switch off)"
+                  r"(?: bob| yourself)|(?:bob\W+)(?:quit|exit|goodbye|good bye|bye|bye bye)|go away bob)(?: now| please| sir)?\W*", re.IGNORECASE)
+
+LEAVE = ("goodbye", "good bye", "bye", "bye bye", "quit", "exit", "quit yourself", "close yourself")
+
+
 def special(command):
     # What the Bangla commands need besides the English ones. None if it is not one of these.
     if command in ("sound back", "no sound", "there is no sound"):
@@ -901,10 +909,10 @@ def special(command):
         page.write_text(prayer.page(), encoding="utf-8")
         open_page(page.as_uri(), True, "edge")
         return random.choice(ON_IT)
-    if command in ("good night", "goodnight", "good night bob"):
+    if command in ("good night", "goodnight", "good night bob") or command in LEAVE:
         if on_quit:
             threading.Timer(4, on_quit).start()  # after his last words
-        return GOOD_NIGHT
+        return GOODBYE if command in LEAVE else GOOD_NIGHT
     return None
 
 

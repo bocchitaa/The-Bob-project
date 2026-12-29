@@ -28,6 +28,7 @@ import tasks
 RATE = 16000                 # sound quality the ear expects
 PRINT_SCREEN = 0x2C          # Windows code of the Print Screen key
 PAUSE = RATE * 2 * 4 // 10   # 0.4 seconds of quiet, counted in bytes (2 per sample)
+KEY_B, CTRL, ALT = 0x42, 0x11, 0x12  # Ctrl + Alt + B closes Bob
 END_QUIET = RATE * 2 * 7 // 10  # "Hey Bob": this much quiet ends your sentence
 AWAKE_SECONDS = 10           # time to give a command after only saying "Hey Bob"
 WAKE = re.compile(r"^\W*(?:(?:hey|hay|hi|ok|okay|a)\W+)?(?:bob|bobby|bobb|bop)\b\W*"
@@ -592,6 +593,8 @@ def decide(heard, second, awake=False):
     # (the command, the words to show), or (None, "") if it was not for him.
     # second: the same sentence as the Bangla ear wrote it, or a function that asks it. A clear English
     # command never goes there, so Bangla cannot get in the way of it.
+    if jobs.QUIT.fullmatch(heard):  # "Quit Bob", also without his name in front
+        return "goodbye", heard
     english = after_name(heard)
     if english is None and awake:
         english = heard
@@ -640,8 +643,13 @@ def _hear(sound):
 
 def key_listener():
     from pynput import keyboard
+    import ctypes
+    held = lambda key: ctypes.windll.user32.GetAsyncKeyState(key) & 0x8000
 
     def key_event(message, data):
+        if data.vkCode == KEY_B and message in (0x100, 0x104) and jobs.on_quit and held(CTRL) and held(ALT):
+            jobs.on_quit()
+            listener.suppress_event()  # no program gets this B
         if data.vkCode == PRINT_SCREEN:
             if not print_screen_on:
                 return  # Windows gets the key as usual
@@ -667,11 +675,11 @@ def microphones():
 def open_mic():
     number = microphones().get(microphone) if microphone else None
     try:
-        stream = sd.RawInputStream(samplerate=RATE, blocksize=800, dtype="int16", channels=1,
+        stream = sd.RawInputStream(samplerate=RATE, blocksize=1600, dtype="int16", channels=1,
                                    latency="low", device=number, callback=mic_callback)
     except Exception as error:
         print("That microphone did not open, using the default one:", error)
-        stream = sd.RawInputStream(samplerate=RATE, blocksize=800, dtype="int16", channels=1,
+        stream = sd.RawInputStream(samplerate=RATE, blocksize=1600, dtype="int16", channels=1,
                                    latency="low", callback=mic_callback)
     stream.start()
     return stream
@@ -712,7 +720,7 @@ def listen():
         if hearing.tidy():
             resting = time.time() + 3
         try:
-            sound = recordings.get(timeout=0.1)  # Print Screen recordings
+            sound = recordings.get(timeout=0.1 if called or mic_on else 0.2)  # Print Screen recordings
         except queue.Empty:
             try:
                 if restart_mic.is_set():

@@ -14,6 +14,9 @@ SAVED = ("models", "voice_replies", "player_profile", "player_profile_edge", "se
 BUILT = ("dist/BOB/BOB.exe", "dist/BOB/_internal", "build", "env", "BOB.spec")
 
 
+SETUP = paths.HOME / "Uninstall Bob.exe"  # only there if he came with the setup: then that one removes him
+
+
 def plan():
     # (files and folders to delete, folders to delete only if left empty, our exe files)
     home, delete, if_empty = paths.HOME, [], []
@@ -62,6 +65,9 @@ def script(pid):
 
 
 def start():
+    if SETUP.is_file():
+        os.startfile(SETUP)  # asks, closes him and deletes his files
+        return
     # Runs after BOB has closed, because Windows cannot delete a running program
     autostart.remove_if_ours([*plan()[2], paths.HOME / "start_bob.pyw"])
     handle, name = tempfile.mkstemp(prefix="remove_bob_", suffix=".ps1")

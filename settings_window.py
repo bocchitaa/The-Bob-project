@@ -600,6 +600,7 @@ class Settings:
         self.section(page)
         self.switch(page, "wake", 'Listen for "Hey Bob"', "Just \u201cBob\u201d is enough. Until he hears it, only a tiny listener is awake.")
         self.switch(page, "print_screen", "Print Screen key to talk", "Press, speak, press again.")
+        self.card(page, "Quit Bob", "Press Ctrl + Alt + B, or say \u201cquit Bob\u201d. He closes completely and takes no memory.")
         self.microphone_card(page)
         self.section(page, "While he listens")
         room = self.card(page, "How long he waits", 'Time for your command after "Hey Bob".')

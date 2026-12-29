@@ -1,5 +1,10 @@
 # What changed
 
+## v1, second build (29 December 2026)
+- A setup of his own, without a terminal, and an uninstaller in Windows Settings > Apps.
+- "Quit Bob", "Goodbye Bob" or Ctrl + Alt + B closes him completely.
+- He needs about half as much of the processor while he waits.
+
 ## v1 (29 December 2026)
 The first public version.
 - Say "Bob" and what you need, in English or with short Bangla commands. Or type it in his window.

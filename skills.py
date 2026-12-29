@@ -1176,7 +1176,7 @@ def whisper_off(found):
     return random.choice(jobs.YES)
 
 
-older("Bob himself", ("Good night", "Bob closes"), ("Prayer times", "Today's prayer times for Dhaka"), ("Shut up", "Works on, without talking"), ("Talk again", "And back"),
+older("Bob himself", ("Quit Bob", "Bob closes completely. Or press Ctrl + Alt + B"), ("Good night", "The same, before bed"), ("Prayer times", "Today's prayer times for Dhaka"), ("Shut up", "Works on, without talking"), ("Talk again", "And back"),
       ("Open YouTube and then take a screenshot", "Several jobs in one sentence"))
 
 SILENT = {WINDOWS, WEB, KEYBOARD, PAGES}
