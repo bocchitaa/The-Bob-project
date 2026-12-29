@@ -1,6 +1,6 @@
-PUT YOUR OWN VOICE HERE
-=======================
-Record the lines below and save each one in this folder as a WAV file with exactly this name.
+PUT THE VOICE LINES HERE
+========================
+Save each line below in this folder as a WAV file with exactly this name.
 Bob plays them from your PC. He never waits for the internet, so he answers at once.
 
 - 16-bit WAV. Any sample rate, mono or stereo: Bob makes it fit.

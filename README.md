@@ -8,16 +8,13 @@ knows over 200 tasks. What you say is turned into words on your own PC.
 
 Free software under the GPL-3.0. The parts of others he uses are in [NOTICE.txt](NOTICE.txt).
 
-## This is the version for your own voice
-**Do you have your own voice lines? Use this branch, it is faster.** Bob plays them from your PC. He asks no voice service,
-so there is no waiting, no key and no account.
-1. Open the folder [voice](voice). `READ ME.txt` there lists every line and its file name.
-2. Record them, or only some, and put the WAV files in that folder.
-3. Start Bob. Without a voice he works too, and writes his answers.
+## No API, local
+**This version is better and faster.** His ears and his voice run on your PC: no voice service, no waiting, no key, no account.
 
-Only use a voice you are allowed to use: your own, or one whose owner said yes.
+He talks with sound files in the folder [voice](voice). They are not included: `READ ME.txt` there lists each line and its file name.
+Put in the ones you have. A line without a file he writes in his bubble instead. Only use a voice you are allowed to use.
 
-You have no recordings and want a made one? The [main version](../../tree/main) gets its voice from Fish Audio, with your own key.
+The [main version](../../tree/main) gets its voice from Fish Audio, with your own key.
 
 ## Install him
 Download this branch (green button Code > Download ZIP). The setup under Releases is the main version, not this one.
