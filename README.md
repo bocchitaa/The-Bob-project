@@ -8,48 +8,48 @@ knows over 200 tasks. What you say is turned into words on your own PC.
 
 Free software under the GPL-3.0. The parts of others he uses are in [NOTICE.txt](NOTICE.txt).
 
-## Install him
-Download **Bob Setup.exe** from the [releases](../../releases), open it, choose a folder and press Install. It needs no administrator rights.
-Windows may say "Windows protected your PC", because the file is not signed: click "More info", then "Run anyway".
-On the first start he downloads his ears, 210 MB, once.
+## This is the version for your own voice
+**Do you have your own voice lines? Use this branch, it is faster.** Bob plays them from your PC. He asks no voice service,
+so there is no waiting, no key and no account.
+1. Open the folder [voice](voice). `READ ME.txt` there lists every line and its file name.
+2. Record them, or only some, and put the WAV files in that folder.
+3. Start Bob. Without a voice he works too, and writes his answers.
 
-Or build him from this code: put this folder where it can stay and double-click **Install Bob.bat**. It needs Python 3.11 or
-newer from python.org and takes some minutes. `python setup\build.py` then makes the setup.
+Only use a voice you are allowed to use: your own, or one whose owner said yes.
+
+You have no recordings and want a made one? The [main version](../../tree/main) gets its voice from Fish Audio, with your own key.
+
+## Install him
+Download this branch (green button Code > Download ZIP). The setup under Releases is the main version, not this one.
+Put the folder where it can stay and double-click **Install Bob.bat**. It needs Python 3.11 or
+newer from python.org and takes some minutes.
+On the first start he downloads his ears, 210 MB, once. `python setup\build.py` makes a setup without your voice in it.
 
 He works alone. If Smooth Bocchita Edition is installed too, he shows up on its bar by himself.
 An older Bob's settings, lists, voices and speech models are copied from %LOCALAPPDATA%\BOB once; the old files stay there.
 
-His settings are in the folder data. The Fish Audio key in it is encrypted for your Windows account.
-Do not share the folder data: your voice ID, chat and lists are in it too.
-
-## Your key and voice ID
-**There is no key and no voice ID in this code. You use your own.**
-1. Make an account on [fish.audio](https://fish.audio) and create an API key there. Using it can cost credit.
-2. Copy the ID from the page of the voice you want. Only use a voice you are allowed to use.
-3. Paste both in Bob's window, on the first page or later under Voice. Never write them into the code.
-
-Without them he works too, and writes his answers instead of saying them.
+His settings are in the folder data. Do not share that folder: your chat and lists are in it too.
 
 ## What stays private
-- **Never share the folder `data`.** It holds your voice ID, encrypted key, chat, lists, notes, saved voices, the last recording
+- **Never share the folder `data`.** It holds your settings, chat, lists, notes, the last recording
   and a log of what he heard. `.gitignore` keeps it out of git.
 - Your microphone is only listened to on your PC. No recording is sent anywhere.
-- What does go out: the text of his answers and your voice ID go to Fish Audio, and what you search for goes to that website.
+- He needs no key and no account, and answers without the internet. What you search for goes to that website.
   "Search my screen" sends a picture of your screen to Google Lens.
-- If a key ever gets out, delete it on fish.audio and make a new one. Taking it out of the code later is not enough.
 
 Before you share a changed copy, type this once in the folder:
 ```
 git config core.hooksPath .githooks
 ```
-From then on `check_secrets.py` looks through every commit and stops it if there is a key, a voice ID or a private file in it.
+From then on `check_secrets.py` looks through every commit and stops it if there is a key or a private file in it.
 
 ## Using him
 - Say "Bob" and what you need: "Bob, open YouTube", "Bob ইউটিউব". "Hey Bob" works too. Or press Print Screen, speak, press it again.
 - Click him on the bar of Smooth Bocchita Edition, or the big button in his window, and talk.
-- Everything he can do is on the Tasks page. He answers most of it aloud. What you see at once (tabs, keys, windows,
+- Everything he can do is on the Tasks page. He answers in his bubble. What you see at once (tabs, keys, windows,
   settings pages) he only writes, on the bar or as a notification.
-- There is one voice, your Fish Audio one. If that does not work, he writes instead of using another voice.
+- He talks with the lines in the folder `voice`. What has no line, like the time or your list, he shows in his bubble.
+- Sums open in the Windows calculator.
 - "Quit Bob", "Goodbye Bob" or Ctrl + Alt + B closes him completely.
 - He cannot hear you while he talks. To cut him off, press Print Screen.
 
@@ -86,3 +86,6 @@ The Talk page keeps the last 100 commands and answers, on this PC only. "Clear" 
 ## Remove him
 Windows Settings > Apps > Bob, or System > Remove Bob in his window. It asks if you want to keep your settings, chat and voices.
 If you built him from the code, use **Uninstall Bob.bat**. Your screenshots always stay.
+
+## A note
+I have nothing against Gordon Ramsay, I love him. I would call him sir a million times to make up for this.

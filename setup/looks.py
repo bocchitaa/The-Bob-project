@@ -66,23 +66,15 @@ def say(*lines):
         f'<TextBlock FontFamily="Bahnschrift, Segoe UI" FontSize="16.5" Margin="0,3" Text="{t}"/>' for t in lines) + "</StackPanel></Border>"
 
 
-def box(name, title, link, link_name, kind, below=""):
-    return f'''<DockPanel Margin="0,17,0,6"><Button x:Name="{link_name}" DockPanel.Dock="Right" FontSize="12.5" VerticalAlignment="Bottom">{link}</Button><TextBlock FontFamily="Bahnschrift, Segoe UI" FontSize="17" Text="{title}"/></DockPanel>
-<Border CornerRadius="6" Background="White" Height="42"><{kind} x:Name="{name}" Background="Transparent" BorderThickness="0" Foreground="#0E2146" CaretBrush="#0E2146" FontSize="14" Padding="10,0" VerticalContentAlignment="Center" AutomationProperties.Name="{title}"/></Border>{below}'''
-
-
 BOB = bob(
     '<StackPanel Tag="ready"><TextBlock Style="{StaticResource H}" Text="Bob"/><TextBlock Style="{StaticResource P}" Text="A voice assistant for your PC. Say his name and what you need, in English or \u09ac\u09be\u0982\u09b2\u09be."/>'
     + say("\u201cBob, open YouTube.\u201d", "\u201cBob, remind me at six.\u201d", "\u201cQuit Bob.\u201d") + FOLDER + "</StackPanel>"
     + '<StackPanel Tag="work"><TextBlock Style="{StaticResource H}" Text="Setting him up"/><TextBlock x:Name="Step" Style="{StaticResource P}"/>'
     + say("Soon you can say:", "\u201cBob, open YouTube.\u201d", "\u201cBob, what is on my list?\u201d") + "</StackPanel>"
-    + '<StackPanel Tag="keys"><TextBlock Style="{StaticResource H}" Text="Give him a voice"/><TextBlock Style="{StaticResource P}" Text="Bob speaks through Fish Audio. He needs these two from your account there. Without them he writes his answers."/>'
-    + box("Key", "Fish Audio API key", "Open fish.audio", "Fish", "PasswordBox", '<TextBlock Margin="0,6,0,0" FontSize="12" Foreground="#B9CDF8" Text="Stored encrypted, on this PC only."/>')
-    + box("Voice", "Voice ID", "Find a voice", "Voices", "TextBox", '<TextBlock x:Name="Odd" Margin="0,6,0,0" FontSize="12" Foreground="#FFD58A" TextWrapping="Wrap"/>') + "</StackPanel>"
     + '<StackPanel Tag="done"><TextBlock Style="{StaticResource H}" Text="He is ready"/><TextBlock Style="{StaticResource P}" Text="Say \u201cBob\u201d and tell him what you need. On his first start he gets his ears, 210 MB."/>'
     + say("Print Screen: talk without saying his name", "Ctrl + Alt + B: he leaves and uses no memory") + "</StackPanel>",
-    '''<Button x:Name="Later" Tag="keys" HorizontalAlignment="Left" VerticalAlignment="Center">Do this later</Button><Button x:Name="Back" Tag="fail" HorizontalAlignment="Left" VerticalAlignment="Center">Back</Button>
-<Button x:Name="Install" Tag="ready" IsDefault="True" Style="{StaticResource Go}" HorizontalAlignment="Right">Install Bob</Button><Button x:Name="Cancel" Tag="work" Style="{StaticResource Quiet}" HorizontalAlignment="Right">Cancel</Button><Button x:Name="Save" Tag="keys" Style="{StaticResource Go}" HorizontalAlignment="Right">Save</Button>
+    '''<Button x:Name="Back" Tag="fail" HorizontalAlignment="Left" VerticalAlignment="Center">Back</Button>
+<Button x:Name="Install" Tag="ready" IsDefault="True" Style="{StaticResource Go}" HorizontalAlignment="Right">Install Bob</Button><Button x:Name="Cancel" Tag="work" Style="{StaticResource Quiet}" HorizontalAlignment="Right">Cancel</Button>
 <Button x:Name="Start" Tag="done" Style="{StaticResource Go}" HorizontalAlignment="Right">Wake him up</Button><Button x:Name="Again" Tag="fail" Style="{StaticResource Go}" HorizontalAlignment="Right">Try again</Button>''')
 
 BYE = bob(

@@ -19,7 +19,7 @@ if sys.stdout is None or paths.FROZEN or str(sys.executable).lower().endswith("p
 
 def selftest():
     # build.bat runs this to check that the exe has everything inside. It also fetches what he needs to hear.
-    import customtkinter, comtypes.client, numpy, ormsgpack, PIL.ImageGrab, psutil  # noqa
+    import customtkinter, comtypes.client, numpy, PIL.ImageGrab, psutil  # noqa
     import pycaw.pycaw, pynput.keyboard, pyperclip, pystray, sounddevice  # noqa
     import bob
     import ear

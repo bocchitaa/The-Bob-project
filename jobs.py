@@ -54,8 +54,7 @@ SITES = {
     "overleaf": "https://overleaf.com", "kaggle": "https://kaggle.com", "google colab": "https://colab.research.google.com",
 }
 
-# What BOB says. [words in brackets] tell the voice how to say it.
-# Change a line here and it is saved again on the next start.
+# What BOB says. A line is heard if the folder voice has a sound named after its words. [Words in brackets] only say how it was said.
 READY = "[pause] Your Bob is ready for bobbing, sir."
 BAKING = "[pause] Bob is ready for baking, sir."
 COOK = "[clears throat] You say, I cook, you eat."
@@ -93,7 +92,7 @@ LENS = "Google Lens is looking at it, sir."
 ALL_REPLIES = (READY, BAKING, COOK, MIDDAY, EVENING, *YES, *DONE, *ON_IT, *PLAYING,
                SHOT, SHOT_OPEN, NO_SHOT, STOPPED, ASK, NEVER_MIND, PASTE, FAILED,
                UNKNOWN, NO_GAME, NO_VOLUME, NO_BRAVE, GOOD_NIGHT, GOODBYE, SOUND_BACK, NO_NUMBERS, BY_ZERO,
-               CLOSED, NOT_OPEN, CANT_CLOSE, NO_VIDEO, PIP_ON, PIP_OFF, MOVED, LENS, *tasks.FIXED, *skills.FIXED)
+               CLOSED, NOT_OPEN, CANT_CLOSE, NO_VIDEO, PIP_ON, PIP_OFF, MOVED, LENS, tasks.REMINDER, *tasks.FIXED, *skills.FIXED)
 
 # You see for yourself that these are done: in whisper mode he does not come up for them
 PLAIN = (*DONE, *ON_IT, *PLAYING, SHOT, SHOT_OPEN, STOPPED, NEVER_MIND, CLOSED, PIP_ON, PIP_OFF, MOVED, LENS)
@@ -646,6 +645,44 @@ def open_game():
     return random.choice(ON_IT)
 
 
+CALCULATOR_KEYS = {**{str(n): 0x30 + n for n in range(10)}, "+": 0x6B, "-": 0x6D, "*": 0x6A, "/": 0x6F, ".": 0x6E}
+
+
+def on_calculator(sum_text):
+    # Opens the calculator and types the sum there, so you see it. None if that does not work: then Bob shows the answer.
+    if os.name != "nt" or not set(sum_text) <= {*CALCULATOR_KEYS, "@"} or not re.match(r"\d", sum_text):
+        return None
+    find = lambda: next((w for w, title, pid, program in windows() if title == "Calculator"), None)
+    window = find()
+    if not window:
+        subprocess.Popen("calc.exe")
+        for _ in range(40):
+            time.sleep(0.15)
+            window = find()
+            if window:
+                time.sleep(0.6)  # it is still drawing itself
+                break
+    if not window or not bring_forward(window):  # never type into another program
+        return None
+    mixed = re.search(r"[+-]", sum_text) and re.search(r"[*/]", sum_text)
+    if mixed:  # the plain calculator does not know that times comes before plus, the scientific one does
+        key(0x12); key(0x32); key(0x32, up=True); key(0x12, up=True)
+        time.sleep(0.6)
+    for sign in [None, *sum_text, "="]:
+        if user32().GetForegroundWindow() != window:
+            return None
+        code = 0x1B if sign is None else 0x0D if sign == "=" else 0x32 if sign == "@" else CALCULATOR_KEYS[sign]
+        if sign == "@":
+            key(0x10)  # Shift + 2 is the square root there
+        key(code)
+        key(code, up=True)
+        if sign == "@":
+            key(0x10, up=True)
+            break  # it shows the answer at once
+        time.sleep(0.03)
+    return SHOT_OPEN
+
+
 def maths(command):
     text = command
     starters = ("calculate ", "what is ", "what's ", "how much is ", "solve ", "tell me ")
@@ -662,11 +699,11 @@ def maths(command):
     if text.startswith("square root of "):
         n = to_number(text.removeprefix("square root of "))
         if n is not None:
-            return f"{n ** 0.5:.10g}"
+            return on_calculator(f"{n:g}@") or f"{n ** 0.5:.10g}"
     if " percent of " in text:
         a, b = (to_number(x) for x in text.split(" percent of ", 1))
         if a is not None and b is not None:
-            return f"{a * b / 100:.10g}"
+            return on_calculator(f"{a:g}*{b:g}/100") or f"{a * b / 100:.10g}"
 
     signs = {"plus": "+", "minus": "-", "times": "*", "multiplied by": "*",
              "into": "*", "divided by": "/"}
@@ -687,9 +724,10 @@ def maths(command):
     if len(pieces) == 1:
         return None
     try:
-        return f"{eval(sum_text):.10g}"  # safe: only our numbers and signs
+        answer = f"{eval(sum_text):.10g}"  # safe: only our numbers and signs
     except ZeroDivisionError:
         return BY_ZERO
+    return on_calculator(sum_text) or answer
 
 
 PIP_WORDS = r"(?:picture (?:in|and|an) picture|pip|p i p|a small window|the corner|a corner)"

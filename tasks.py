@@ -21,6 +21,7 @@ WILL_REMIND = "I will remind you, sir."
 NO_REMINDERS = "Nothing is waiting, sir."
 CANCELLED = "Cancelled."
 TIME_UP = "Your time is up, sir."
+REMINDER = "Sir, a reminder."
 NO_TIME = "I didn't catch the time, sir."
 FIXED = (EMPTY, ADDED, CROSSED, CLEARED, NOT_THERE, TIMER_ON, WILL_REMIND, NO_REMINDERS,
          CANCELLED, TIME_UP, NO_TIME)
@@ -100,7 +101,7 @@ def due(now=None):
         if ready:
             reminders[:] = [r for r in reminders if r["at"] > now]
             save()
-    return [TIME_UP if r.get("timer") else f"Sir, a reminder: {r['text']}." for r in ready]
+    return [TIME_UP if r.get("timer") else f"{REMINDER[:-1]}: {r['text']}." for r in ready]
 
 
 def in_words(items):

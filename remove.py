@@ -8,7 +8,7 @@ import autostart
 import paths
 
 # What BOB saves in his data folder, and what build.bat makes
-SAVED = ("models", "voice_replies", "player_profile", "player_profile_edge", "settings.json", "settings.tmp",
+SAVED = ("models", "voice", "voice_replies", "player_profile", "player_profile_edge", "settings.json", "settings.tmp",
          "bob.log", "last_recording.wav", "tasks.json", "tasks.tmp", "lens.html",
          "apps.json", "notes.txt", "prayer.html", "history.json", "greeted.txt")
 BUILT = ("dist/BOB/BOB.exe", "dist/BOB/_internal", "build", "env", "BOB.spec")

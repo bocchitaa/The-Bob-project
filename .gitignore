@@ -1,4 +1,4 @@
-# Yours alone: settings, voice ID, key, chat, notes, recordings and saved voices
+# Yours alone: settings, chat, notes and recordings
 /data/
 settings.json
 *.wav

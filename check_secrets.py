@@ -1,4 +1,4 @@
-# Looks for keys, voice IDs and private files before anything is shared. Git runs it before each commit, once you have
+# Looks for keys and private files before anything is shared. Git runs it before each commit, once you have
 # typed this in the folder:  git config core.hooksPath .githooks
 # It never shows what it found, only where.
 import re
@@ -8,9 +8,9 @@ import sys
 PRIVATE = re.compile(r"(^|/)(data|env|build|dist|models|voice_replies|player_profile\w*)/|(^|/)(settings|history|tasks)\.json$|(^|/)(notes|where)\.txt$"
                      r"|\.(wav|log|exe|spec|pem|key)$|(^|/)\.env", re.IGNORECASE)
 SECRETS = (
-    ("a voice ID or key (32 letters and numbers)", re.compile(rb"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])", re.IGNORECASE)),
-    ("a key or password in the code", re.compile(rb"(?:api_?key|fish_?key|voice_?id|secret|password|token)[\"']?\s*[:=]\s*[\"'][^\"'\s]{12,}[\"']", re.IGNORECASE)),
-    ("a saved Fish Audio key", re.compile(rb"encrypted:[A-Za-z0-9+/]{20,}")),
+    ("an ID or key (32 letters and numbers)", re.compile(rb"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])", re.IGNORECASE)),
+    ("a key or password in the code", re.compile(rb"(?:api_?key|\w+_id|secret|password|token)[\"']?\s*[:=]\s*[\"'][^\"'\s]{12,}[\"']", re.IGNORECASE)),
+    ("a saved key", re.compile(rb"encrypted:[A-Za-z0-9+/]{20,}")),
     ("an access token", re.compile(rb"\b(?:gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_-]{16,}")),
     ("a private key", re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY")),
     ("an email address", re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(?:com|net|org|edu|bd)\b")),

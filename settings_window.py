@@ -87,11 +87,6 @@ def disc(size, colour, thick=0):
     return picture
 
 
-def voice_is_fine(text):
-    # Empty is fine too: then he writes instead of talking
-    return not text or re.fullmatch(r"[0-9a-f]{32}", text)
-
-
 def switch_picture(on, dark):
     # A switch, drawn four times as big: CTkImage shrinks it
     picture = Image.new("RGBA", (176, 96))
@@ -271,9 +266,8 @@ class Settings:
     # ---- first start ----
 
     def setup_page(self, page):
-        self.heading(page, "Set up Bob", "Two things and he is ready. You can change them later under Hearing and Voice.")
+        self.heading(page, "Set up Bob", "One thing and he is ready. You can change it later under Hearing.")
         self.microphone_card(page)
-        self.voice_cards(page, " Without it he writes his answers instead of saying them.")
         self.section(page)
         self.startup = ctk.BooleanVar(value=bool(autostart.current()))
         self.toggle(self.card(page, "Open when Windows starts", "Also ends the wait Windows gives your startup apps."), self.startup)
@@ -284,11 +278,7 @@ class Settings:
         self.setup_message.pack(side="left", padx=16)
 
     def finish_setup(self):
-        voice = self.voice.get().strip().lower()
-        if not voice_is_fine(voice):
-            self.setup_message.configure(text="A voice ID is 32 letters and numbers. You can also leave it empty.")
-            return
-        new = dict(microphone=self.chosen_microphone(), fish_key=self.key.get().strip(), voice_id=voice, set_up=True)
+        new = dict(microphone=self.chosen_microphone(), set_up=True)
         self.app.values.update(new)
         try:
             settings.save(self.app.values)
@@ -632,15 +622,6 @@ class Settings:
         name = self.microphone.get()
         return "" if name == "Windows default" else name
 
-    def voice_cards(self, page, more=""):
-        self.section(page, "His voice, from Fish Audio")
-        self.key = ctk.StringVar(value=self.values["fish_key"])
-        self.entry(self.card(page, "Fish Audio API key", "Kept encrypted, only on this PC. Never share it." + more, True),
-                   self.key, 560, show="\u2022").pack(anchor="w")
-        self.voice = ctk.StringVar(value=self.values["voice_id"])
-        self.entry(self.card(page, "Voice ID", "The 32 letters and numbers from the voice's page on fish.audio.", True),
-                   self.voice, 560, show="\u2022").pack(anchor="w")
-
     def voice_page(self, page):
         self.heading(page, "Voice")
         room = self.card(page, "Volume")
@@ -649,7 +630,6 @@ class Settings:
         self.push(room, "Test", self.test, quiet=True, width=64).pack(side="left", padx=(8, 0))
         self.switch(page, "greeting", "Greet me when he starts")
         self.switch(page, "whisper", "Whisper mode", "No voice and no beeps. He does everything and writes his answers. Or say \u201cBob, whisper mode\u201d.")
-        self.voice_cards(page)
 
     def system(self, page):
         self.heading(page, "System")
@@ -718,12 +698,7 @@ class Settings:
         # Only the pages that were opened can have changed
         new = {key: box.get() for key, box in self.checks.items()}
         if "Voice" in self.pages:
-            voice = self.voice.get().strip().lower()
-            if not voice_is_fine(voice):
-                self.show("Voice")
-                self.message.configure(text="A voice ID is 32 letters and numbers. You can also leave it empty.")
-                return
-            new.update(volume=self.volume.get(), voice_id=voice, fish_key=self.key.get().strip())
+            new.update(volume=self.volume.get())
         if "Hearing" in self.pages:
             new.update(wait=self.wait.get(), rest=RESTS[self.rest.get()], microphone=self.chosen_microphone())
         if "System" in self.pages:

@@ -23,7 +23,7 @@ echo Building BOB.exe, this takes a few minutes...
 env\Scripts\python.exe -m PyInstaller --noconfirm --clean --windowed --name BOB --icon assets\bob.ico ^
   --add-data "assets;assets" ^
   --collect-all sherpa_onnx --collect-all comtypes --collect-all pycaw ^
-  --exclude-module faster_whisper --exclude-module ctranslate2 --exclude-module fishaudio --exclude-module torch --exclude-module scipy --exclude-module pandas --exclude-module matplotlib ^
+  --exclude-module faster_whisper --exclude-module ctranslate2 --exclude-module torch --exclude-module scipy --exclude-module pandas --exclude-module matplotlib ^
   --collect-all customtkinter --collect-submodules pynput --collect-submodules pystray ^
   start_bob.pyw
 if errorlevel 1 goto failed
@@ -32,7 +32,7 @@ rem An older Bob kept his things in AppData. Copy them once, so nothing has to b
 set "OLD=%LOCALAPPDATA%\BOB"
 if exist "%DATA%\settings.json" goto check
 for %%f in (settings.json tasks.json notes.txt) do if exist "%OLD%\%%f" copy /y "%OLD%\%%f" "%DATA%\" >nul
-for %%d in (models voice_replies player_profile player_profile_edge) do if exist "%OLD%\%%d" xcopy "%OLD%\%%d" "%DATA%\%%d" /e /i /y /q >nul
+for %%d in (models player_profile player_profile_edge) do if exist "%OLD%\%%d" xcopy "%OLD%\%%d" "%DATA%\%%d" /e /i /y /q >nul
 
 :check
 echo Checking the new exe. The first time this also downloads his ears, about 210 MB...

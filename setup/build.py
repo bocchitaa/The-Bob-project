@@ -27,7 +27,7 @@ def compile(name, define, look, pictures, icon, payload, out):
     if payload is None:
         payload = folder / "payload.zip"
         zipfile.ZipFile(payload, "w").close()
-    refs = ["System.dll", "System.Core.dll", "Microsoft.CSharp.dll", "System.Xaml.dll", "System.Security.dll", "System.Web.Extensions.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll",
+    refs = ["System.dll", "System.Core.dll", "Microsoft.CSharp.dll", "System.Xaml.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll",
             r"WPF\PresentationFramework.dll", r"WPF\PresentationCore.dll", r"WPF\WindowsBase.dll"]
     done = subprocess.run([NET / "csc.exe", "/nologo", "/target:winexe", "/platform:x64", "/optimize+", "/warn:3", f"/define:{define}", f"/win32icon:{icon}", f"/win32manifest:{folder / 'app.manifest'}",
                            *(f"/reference:{NET / r}" for r in refs), f"/resource:{folder / 'page.xaml'},page.xaml", *(f"/resource:{folder / part}.png,{part}.png" for part in pictures),
