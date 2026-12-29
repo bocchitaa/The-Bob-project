@@ -2,6 +2,11 @@
 
 # The Bob project
 
+> [!TIP]
+> **There is a better and faster Bob: [No API, local](../../tree/no-api-local).**
+> His voice and his ears run on your PC: no waiting, no key, no account.
+> His sound files are not included. The folder [voice](../../tree/no-api-local/voice) there lists them; a line without a file he writes instead.
+
 Bob is a voice assistant for Windows. Say "Bob, open YouTube" and he does it, in English or with short Bangla commands.
 He opens apps and folders, handles windows and sound, plays music and videos, keeps lists and reminders, does sums, and
 knows over 200 tasks. What you say is turned into words on your own PC.
