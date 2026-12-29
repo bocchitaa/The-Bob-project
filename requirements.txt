@@ -1,0 +1,12 @@
+numpy
+sounddevice
+sherpa-onnx==2.0.4
+ormsgpack
+psutil
+pynput
+pycaw
+comtypes
+pillow
+pyperclip
+pystray
+customtkinter==6.0.0

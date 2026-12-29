@@ -1,0 +1,8 @@
+Bob
+===
+(C) 2026 bocchita. GPL-3.0, see LICENSE.
+
+Bob uses these parts of others, each under its own licence:
+sherpa-onnx and its speech models (k2-fsa), the Bangla model vosk-model-small-streaming-bn (alphacep), Silero VAD,
+CustomTkinter, Pillow, NumPy, sounddevice and PortAudio, pynput, pystray, pycaw, comtypes, psutil, pyperclip, ormsgpack.
+His voice comes from Fish Audio, with your own key and under their terms.

@@ -1,0 +1,3 @@
+#!/bin/sh
+if command -v python >/dev/null 2>&1; then exec python -I check_secrets.py; fi
+exec py -3 -I check_secrets.py
