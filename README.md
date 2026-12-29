@@ -11,16 +11,19 @@ Free software under the GPL-3.0. The parts of others he uses are in [NOTICE.txt]
 ## No API, local
 **This version is better and faster.** His ears and his voice run on your PC: no voice service, no waiting, no key, no account.
 
-He talks with sound files in the folder [voice](voice). They are not included: `READ ME.txt` there lists each line and its file name.
+He talks with sound files in the folder [voice](voice). They are not included. **[The list](voice/README.md)** there tells
+which lines are greetings, which are answers, which are other replies, when he says each one, and its file name.
 Put in the ones you have. A line without a file he writes in his bubble instead. Only use a voice you are allowed to use.
 
 The [main version](../../tree/main) gets its voice from Fish Audio, with your own key.
 
 ## Install him
-Download this branch (green button Code > Download ZIP). The setup under Releases is the main version, not this one.
-Put the folder where it can stay and double-click **Install Bob.bat**. It needs Python 3.11 or
-newer from python.org and takes some minutes.
-On the first start he downloads his ears, 210 MB, once. `python setup\build.py` makes a setup without your voice in it.
+Download **Bob-Setup-No-API-local.exe** from the [releases](../../releases), open it, choose a folder and press Install. It needs no administrator rights.
+Windows may say "Windows protected your PC", because the file is not signed: click "More info", then "Run anyway".
+On the first start he downloads his ears, 210 MB, once. Put your sound files in the folder `voice` where you installed him.
+
+Or build him from this code: Code > Download ZIP, put the folder where it can stay and double-click **Install Bob.bat**. It needs
+Python 3.11 or newer from python.org and takes some minutes. `python setup\build.py` makes the setup, without your sound files.
 
 He works alone. If Smooth Bocchita Edition is installed too, he shows up on its bar by himself.
 An older Bob's settings, lists, voices and speech models are copied from %LOCALAPPDATA%\BOB once; the old files stay there.
@@ -81,7 +84,7 @@ stays on after a restart. Music and videos you ask for still play with sound.
 The Talk page keeps the last 100 commands and answers, on this PC only. "Clear" deletes them.
 
 ## Remove him
-Windows Settings > Apps > Bob, or System > Remove Bob in his window. It asks if you want to keep your settings, chat and voices.
+Windows Settings > Apps > Bob, or System > Remove Bob in his window. It asks if you want to keep your settings and chat. Your sound files in the folder `voice` stay.
 If you built him from the code, use **Uninstall Bob.bat**. Your screenshots always stay.
 
 ## A note
