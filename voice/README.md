@@ -1,11 +1,85 @@
-# Bob's voice lines
+# Set up your own voice
 
-Save each line in this folder as a WAV file with exactly the name in the first column. Bob plays them from your PC, so he answers at once.
+Bob comes without a voice. You give him one by putting sound files in one folder. You need **no API key and no account**,
+and nothing is sent anywhere. Until a line has a sound file, Bob writes it instead of saying it, so he works from the first minute.
 
-- 16-bit WAV. Any sample rate, mono or stereo: Bob makes it fit.
-- You do not need all 72. A line without a file is written in his bubble instead. Start with "Yes, done", you hear those most.
-- Only use a voice you are allowed to use: your own, or one whose owner said yes.
-- Git leaves WAV files out, so they are not shared by accident.
+**In short:** record a line, save it as a WAV file, give it the exact name from the lists below, put it in the folder `voice`.
+
+## 1. Find the folder
+It is called `voice` and is in the folder where you installed Bob, next to `BOB.exe`. If it is not there, make it.
+If you built him from the code, it is the folder `voice` next to `bob.py`.
+
+**All files go straight into this one folder.** Greetings, task replies and everything else sit side by side.
+Do not make folders inside it: Bob does not look there. He knows what a file is for by its **name**.
+
+```
+Bob
+├─ BOB.exe
+└─ voice
+   ├─ You say I cook you eat.wav     a greeting, when he starts
+   ├─ Yes sir.wav                    when you call his name
+   ├─ On it.wav                      when he starts a task
+   ├─ Done.wav                       when a task is done
+   └─ Playing it now.wav             when you ask for music or a video
+```
+
+## 2. Get the sound
+Pick one way:
+
+- **Record yourself.** The free program [Audacity](https://www.audacityteam.org) works well: press record, say one line, press stop.
+- **Use a text-to-speech program** that can save WAV files. Type the line, save the sound.
+
+Only use a voice you are allowed to use: your own, or one whose owner said yes.
+
+Save **one file for each line**, as a **WAV file, 16-bit**. In Audacity: File > Export Audio, format WAV, encoding Signed 16-bit PCM.
+Any sample rate is fine, mono or stereo. Silence before the first word is cut off by Bob.
+
+## 3. Name the file
+Copy the name from the column **File name** in the lists below. The rule: the words of the line, without commas, dots,
+question marks and apostrophes.
+
+| Bob's line           | Right name               | Wrong name                                        |
+|----------------------|--------------------------|---------------------------------------------------|
+| That's done, sir.    | `Thats done sir.wav`     | `That's done, sir.wav`                            |
+| Yes, sir?            | `Yes sir.wav`            | `Yes, sir.wav`                                    |
+| Right away, sir.     | `Right away sir.wav`     | `right_away_sir.wav`                              |
+
+You may say something else in the recording, like "Yes, boss". Only the **file name** has to stay the same.
+
+## 4. Which lines first
+You do not need all 72. This order gives the most for the least work:
+
+| Step | Lines                                                         | Files | When you hear them                         |
+|------|---------------------------------------------------------------|-------|--------------------------------------------|
+| 1    | [Task replies](#yes-done)                                     | 8     | All the time: a task starts or is done     |
+| 2    | [His name](#when-you-call-only-his-name)                      | 3     | You say only "Bob"                         |
+| 3    | [Greetings](#greetings)                                       | 5     | He starts                                  |
+| 4    | [Answers](#answers-to-what-you-ask)                           | 11    | You ask him something                      |
+| 5    | [Lists, timers, reminders](#lists-timers-and-reminders)       | 14    | You use those                              |
+| 6    | [Notes, pictures, windows, videos](#notes-pictures-windows-and-videos) | 16 | You use those                        |
+| 7    | [When it does not work](#when-it-does-not-work)               | 11    | Something is missing or went wrong         |
+| 8    | [Goodbye](#goodbye)                                           | 4     | You close him or shut down the PC          |
+
+Do a whole group at once if you can. Bob picks one of several lines there, and the ones without a file he only writes.
+Answers that are different each time, like the time or a sum, have no file. He shows them and says "Here it is."
+
+## 5. Try it
+1. Put `Screenshot taken.wav` in the folder. You do not have to restart Bob.
+2. Say "Bob, take a screenshot".
+3. You hear your file. Now add the others.
+
+## If you do not hear it
+- **The name is a little different.** Copy it from the list again. No comma, no apostrophe, no `_`.
+- **The name ends in `.wav.wav`.** Windows can hide the ending. In Explorer turn on View > Show > File name extensions.
+- **It is an MP3 or M4A.** Changing the ending does not help. Open it in Audacity and export it as WAV.
+- **It is not 16-bit.** Export it again as Signed 16-bit PCM.
+- **It is in a folder inside `voice`.** Move it up into `voice` itself.
+- **Bob is silent.** Say "Bob, talk again". That also ends whisper mode. Then look at the volume on the page Voice in his window and press Test: it plays `Done.wav`.
+- **He only writes this one.** For some tasks you see the result at once, like switching tabs or windows. There he never talks.
+
+Git leaves WAV files out, so your voice is not shared by accident.
+
+# All 72 lines
 
 ## Greetings
 He says one of these when he starts. They take turns.
