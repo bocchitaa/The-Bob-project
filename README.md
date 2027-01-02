@@ -65,11 +65,9 @@ If he misses "বব", press Print Screen and say the command without his name.
 Something doesn't work? Open an [issue](../../issues).
 
 ## Extra: the phone app
-You don't need this. Bob works fully on your PC without the app and without Smooth.
-
-If you want it, there's an Android app to talk or type to Bob from your phone, over your home Wi-Fi.
-It needs Android 10 or newer, and Smooth Bocchita Edition on the PC, which lets the phone in and wakes Bob.
-**It needs the next version of [Smooth](https://github.com/bocchitaa/Smooth-Bocchita-Edition). The one that's out now can't connect yet.**
+Not a requirement, just more Bob: an Android app to talk or type to him from your phone, over your home Wi-Fi.
+It needs Android 10 or newer, and [Smooth Bocchita Edition v3.2](https://github.com/bocchitaa/Smooth-Bocchita-Edition/releases/latest) or newer
+on the PC. Smooth lets the phone in and wakes Bob when he's closed.
 
 1. On your phone, open the [releases](../../releases/latest), download **Bob.apk** and open it. Allow installing from your browser when Android asks.
 2. On the PC, open Bob > Phone > Show a code.
@@ -77,7 +75,7 @@ It needs Android 10 or newer, and Smooth Bocchita Edition on the PC, which lets 
 
 No camera? Click Copy next to the code, send it to your phone and tap **Paste** in the app. A code works once, for ten minutes.
 
-The app is new and hasn't been tried on a real phone yet. Whoever holds your unlocked phone can give your PC commands.
+The app is new and has only run on my own phone so far. Whoever holds your unlocked phone can give your PC commands.
 You can remove a phone on the same page.
 
 ## Build him from the code
