@@ -5,11 +5,12 @@ set -e
 cd "$(dirname "$0")"
 SDK=${SDK:?the folder of the Android SDK parts}; KEYS=${KEYS:?a folder for your signing key, not in here}
 export JAVA_HOME=${JAVA_HOME:?the folder of a JDK}; J="$JAVA_HOME/bin"; T="$SDK/android-16"; A="$SDK/android-36/android.jar"
+ZXING=${ZXING:?core.jar of com.google.zxing:core from Maven Central, it reads QR codes}
 OUT=${OUT:?a folder for the result}; rm -rf "$OUT/classes" "$OUT/gen" "$OUT/dex"; mkdir -p "$OUT/classes" "$OUT/gen" "$OUT/dex" "$KEYS"
 "$T/aapt2" compile --dir res -o "$OUT/res.zip"
 "$T/aapt2" link -o "$OUT/raw.apk" -I "$A" --manifest AndroidManifest.xml --java "$OUT/gen" -A assets "$OUT/res.zip"
-"$J/javac" -encoding UTF-8 --release 17 -Xlint:all,-deprecation,-options,-serial,-this-escape -cp "$A" -d "$OUT/classes" "$OUT"/gen/bob/phone/*.java src/bob/phone/*.java
-"$J/java" -cp "$T/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 29 --lib "$A" --output "$OUT/dex" "$OUT"/classes/bob/phone/*.class
+"$J/javac" -encoding UTF-8 --release 17 -Xlint:all,-deprecation,-options,-serial,-this-escape -cp "$A;$ZXING" -d "$OUT/classes" "$OUT"/gen/bob/phone/*.java src/bob/phone/*.java
+"$J/java" -cp "$T/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 29 --lib "$A" --output "$OUT/dex" "$OUT"/classes/bob/phone/*.class "$ZXING"
 (cd "$OUT/dex" && "$J/jar" uf ../raw.apk classes.dex)
 "$T/zipalign" -f -p 4 "$OUT/raw.apk" "$OUT/aligned.apk"
 if [ ! -f "$KEYS/bob.jks" ]; then

@@ -75,6 +75,20 @@ def add():
     return "-".join(code[i:i + 4] for i in range(0, 16, 4))
 
 
+def ticket(code):
+    # What the app scans or pastes: the code, and where this PC is
+    return f"BOB:{code.replace('-', '')}/{address()}"
+
+
+def picture(text):
+    # The QR code, black on white with an empty edge
+    import segno
+    from PIL import Image
+    rows = [bytes(0 if dark else 255 for dark in row) for row in segno.make(text, error="m", micro=False).matrix_iter(border=4)]
+    image = Image.frombytes("L", (len(rows), len(rows)), b"".join(rows))
+    return image.resize((image.width * 12, image.height * 12), Image.Resampling.NEAREST)
+
+
 def no_code():
     # The code that was shown does not count any more
     save(phones())

@@ -25,6 +25,7 @@ def selftest():
     import ear
     import skills
     import miniaudio, phone, ui, words  # noqa
+    assert phone.picture("BOB:TEST/192.168.0.10").width > 200
 
     for name in ("bob_full.png", "bob_icon.png", "bob.ico"):
         assert (paths.ASSETS / name).exists(), name

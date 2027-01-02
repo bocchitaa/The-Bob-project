@@ -4,4 +4,5 @@ Bob
 
 Bob uses these parts made by others, each under its own licence:
 sherpa-onnx and its speech models (k2-fsa), the Bangla model vosk-model-small-streaming-bn (alphacep), Silero VAD,
-CustomTkinter, Pillow, NumPy, sounddevice and PortAudio, miniaudio, pynput, pystray, pycaw, comtypes, psutil, pyperclip.
+CustomTkinter, Pillow, NumPy, sounddevice and PortAudio, miniaudio, pynput, pystray, pycaw, comtypes, psutil, pyperclip, segno.
+The phone app reads QR codes with ZXing (Apache License 2.0).

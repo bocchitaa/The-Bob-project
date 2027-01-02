@@ -36,6 +36,12 @@ public final class Link implements Closeable {
         }
     }
 
+    /** What is in the QR code: {code, address}. Null if it is not from Bob. Other words around it do not matter. */
+    public static String[] ticket(String text) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("BOB:([A-Z0-9]{16})/(\\d{1,3}(?:\\.\\d{1,3}){3})?").matcher(text);
+        return m.find() ? new String[] {m.group(1), m.group(2) == null ? "" : m.group(2)} : null;
+    }
+
     /** Swaps the code for a secret that only this phone and the PC know. The code is worth nothing after that. */
     public static byte[] pair(byte[] code, String host) throws IOException {
         try (Link link = new Link(code)) {

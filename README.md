@@ -71,9 +71,11 @@ If you want it, there's an Android app to talk or type to Bob from your phone, o
 It needs Android 10 or newer, and Smooth Bocchita Edition on the PC, which lets the phone in and wakes Bob.
 **It needs the next version of [Smooth](https://github.com/bocchitaa/Smooth-Bocchita-Edition). The one that's out now can't connect yet.**
 
-1. Install **Bob.apk** from the [releases](../../releases/latest) on your phone.
+1. On your phone, open the [releases](../../releases/latest), download **Bob.apk** and open it. Allow installing from your browser when Android asks.
 2. On the PC, open Bob > Phone > Show a code.
-3. Type the code into the app. If Windows asks about the firewall, allow Smooth.
+3. In the app tap **Scan** and point the phone at the code. If Windows asks about the firewall, allow Smooth.
+
+No camera? Click Copy next to the code, send it to your phone and tap **Paste** in the app. A code works once, for ten minutes.
 
 The app is new and hasn't been tried on a real phone yet. Whoever holds your unlocked phone can give your PC commands.
 You can remove a phone on the same page.

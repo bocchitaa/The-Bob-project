@@ -1,5 +1,8 @@
 # What's new
 
+## v2.1 (2 January 2027)
+- The phone app connects by scanning a QR code. Copy and Paste works too, nobody has to type the code.
+
 ## v2 (2 January 2027)
 - All voice files go in one folder, by name or sorted into subfolders. MP3 and FLAC work too.
 - The setup takes your voice files along.

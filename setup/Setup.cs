@@ -26,7 +26,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 
 [assembly: TargetFramework(".NETFramework,Version=v4.7.2")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 [assembly: AssemblyCopyright("(C) 2026 bocchita. GPL-3.0")]
 #if BOB
 [assembly: AssemblyTitle("Bob")]
@@ -261,7 +261,7 @@ class Work
         using (var k = Place.Key(Entry))
         {
             k.SetValue("DisplayName", "Bob");
-            k.SetValue("DisplayVersion", "2.0");
+            k.SetValue("DisplayVersion", "2.1");
             k.SetValue("Publisher", "bocchita");
             k.SetValue("DisplayIcon", Exe);
             k.SetValue("InstallLocation", folder);

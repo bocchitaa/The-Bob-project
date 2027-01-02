@@ -651,7 +651,7 @@ class Settings:
 
     def phone_page(self, page):
         self.heading(page, "Phone", "Talk to Bob from your phone, on your home Wi-Fi. He can stay closed: Smooth wakes him.")
-        room = self.card(page, "Add a phone", "Shows a code. Type it into the Bob app on that phone.")
+        room = self.card(page, "Add a phone", "Shows a code to scan with the Bob app.")
         self.push(room, "Show a code", self.new_phone, width=120).pack()
         self.phone_room = ctk.CTkFrame(page, fg_color="transparent")
         self.phone_room.pack(fill="x")
@@ -682,8 +682,23 @@ class Settings:
         if not code:
             self.hide_from_streams(False)
         if code:
-            room = self.card(self.phone_room, "Your code", f"For one phone, for ten minutes. Streams cannot see it. If the app does not find this PC, its address is {phone.address() or 'unknown'}.", below=True)
-            ctk.CTkLabel(room, text=code, font=font(28, "bold"), text_color=BLUE).pack(anchor="w")
+            room = self.card(self.phone_room, "Scan this", "In the Bob app tap \u201cScan\u201d and point the phone at it. It works once, for ten minutes. Streams cannot see it.", below=True)
+            if "-" in code:
+                ticket = phone.ticket(code)
+                ctk.CTkLabel(room, text="", image=ctk.CTkImage(phone.picture(ticket), size=(210, 210))).pack(side="left")
+                side = ctk.CTkFrame(room, fg_color="transparent")
+                side.pack(side="left", padx=24)
+                ctk.CTkLabel(side, text="No camera? Copy it, send it to your phone\nand tap \u201cPaste\u201d in the app.", font=font(13), text_color=SOFT, justify="left").pack(anchor="w")
+
+                def copy():
+                    self.window.clipboard_clear()
+                    self.window.clipboard_append(ticket)
+                    button.configure(text="Copied")
+                button = self.push(side, "Copy", copy, quiet=True)
+                button.pack(anchor="w", pady=(8, 16))
+                ctk.CTkLabel(side, text=f"Or type it: {code}\nThis PC is {phone.address() or 'unknown'}", font=font(12), text_color=SOFT, justify="left").pack(anchor="w")
+            else:
+                ctk.CTkLabel(room, text=code, font=font(16), text_color=TEXT).pack(anchor="w")
 
         def drop(key):
             phone.remove(key)

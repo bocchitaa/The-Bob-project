@@ -1,6 +1,7 @@
 numpy
 sounddevice
 miniaudio
+segno
 sherpa-onnx==2.0.4
 psutil
 pynput

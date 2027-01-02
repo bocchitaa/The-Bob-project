@@ -22,7 +22,7 @@ import org.json.*;
 public class MainActivity extends Activity {
     private static final String[] PAGES = {"Talk", "Tasks", "Lists", "Settings"};
     private static final int[] ICONS = {R.drawable.talk, R.drawable.tasks, R.drawable.lists, R.drawable.settings};
-    private static final int SPEECH = 1;
+    private static final int SPEECH = 1, SCAN = 2;
 
     /** One thing after the other, so that an answer always belongs to its question. */
     private final ExecutorService line = Executors.newSingleThreadExecutor();
@@ -242,6 +242,9 @@ public class MainActivity extends Activity {
 
     // ---- pairing ----
 
+    private TextView note; // what is going on while you connect
+    private boolean joining;
+
     private void pairing(String wrong) {
         root.removeAllViews();
         stage = null;
@@ -253,60 +256,95 @@ public class MainActivity extends Activity {
         all.addView(bob, new LinearLayout.LayoutParams(-1, dp(220)));
         all.addView(text("Connect to your PC", 26, R.color.text, true), gap(18));
         all.addView(text("On the PC open Bob, then Phone, and click \u201cShow a code\u201d. Both have to be on the same Wi-Fi.", 15, R.color.soft, false), gap(6));
+        all.addView(push("Scan", v -> startActivityForResult(new Intent(this, Scan.class), SCAN)), gap(20));
+        TextView paste = push("Paste", v -> paste());
+        paste.setBackground(round(R.color.card, 22));
+        paste.setTextColor(getColor(R.color.text));
+        all.addView(paste, gap(10));
+        note = text(wrong, 14, R.color.blue, false);
+        all.addView(note, gap(12));
+        TextView type = text("Type it instead", 13, R.color.soft, false);
+        type.setPadding(0, dp(10), 0, dp(10));
+        all.addView(type, gap(8));
+        LinearLayout fields = column();
+        fields.setVisibility(View.GONE);
         EditText code = field("XXXX-XXXX-XXXX-XXXX");
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         code.setTypeface(Typeface.MONOSPACE);
-        all.addView(code, gap(20));
+        fields.addView(code);
         EditText where = field("Address of the PC, only if it is not found");
         where.setInputType(InputType.TYPE_CLASS_PHONE);
-        all.addView(where, gap(10));
-        TextView note = text(wrong, 14, R.color.blue, false);
-        TextView go = push("Connect", null);
-        go.setOnClickListener(v -> {
-            byte[] key = Link.secret(code.getText().toString());
-            if (key == null) {
-                note.setText("The code has 16 letters and numbers.");
-                return;
-            }
-            String typed = where.getText().toString().trim();
-            go.setEnabled(false);
-            note.setText("Looking for your PC\u2026");
-            line.execute(() -> {
-                String found = null;
-                byte[] own = null;
-                try {
-                    found = typed.isEmpty() ? Link.find(key) : typed;
-                    if (found != null) own = Link.pair(key, found);
-                } catch (InterruptedException e) {
-                    return;
-                } catch (IOException e) {
-                    // Said below
-                }
-                String at = own == null ? null : found;
-                byte[] mine = own;
-                ui.post(() -> {
-                    go.setEnabled(true);
-                    if (at == null) {
-                        note.setText("No PC with this code. Codes last ten minutes and work once. Is Smooth running there, are both on the same Wi-Fi, and did you allow Smooth in the Windows firewall?");
-                        return;
-                    }
-                    host = at;
-                    try {
-                        kept.edit().putString("secret", Vault.lock(mine)).putString("host", at).apply();
-                    } catch (java.security.GeneralSecurityException | IOException e) {
-                        note.setText("This phone could not keep the secret safe. Try again with a new code.");
-                        return;
-                    }
-                    hideKeyboard();
-                    paired(mine);
-                });
-            });
+        fields.addView(where, gap(10));
+        fields.addView(push("Connect", v -> connect(code.getText().toString(), where.getText().toString().trim())), gap(10));
+        all.addView(fields);
+        type.setOnClickListener(v -> {
+            type.setVisibility(View.GONE);
+            fields.setVisibility(View.VISIBLE);
         });
-        all.addView(go, gap(16));
-        all.addView(note, gap(12));
         ScrollView s = new ScrollView(this);
         s.addView(all);
         root.addView(s, new LinearLayout.LayoutParams(-1, -1));
+    }
+
+    /** What you copied on the PC and sent to this phone. */
+    private void paste() {
+        ClipData c = getSystemService(android.content.ClipboardManager.class).getPrimaryClip();
+        String words = c == null || c.getItemCount() == 0 ? "" : String.valueOf(c.getItemAt(0).coerceToText(this));
+        String[] t = Link.ticket(words);
+        if (t != null) connect(t[0], t[1]);
+        else if (Link.secret(words) != null) connect(words, "");
+        else note.setText("There is no code to paste. On the PC click Copy, send it to this phone and copy it here.");
+    }
+
+    private void connect(String code, String at) {
+        byte[] key = Link.secret(code);
+        if (key == null) {
+            note.setText("The code has 16 letters and numbers.");
+            return;
+        }
+        if (joining) return;
+        joining = true;
+        note.setText("Looking for your PC\u2026");
+        line.execute(() -> {
+            String found = at;
+            byte[] own = null;
+            try {
+                if (!at.isEmpty()) own = tryPair(key, at);
+                if (own == null) { // the address is not given or not right: look for the PC
+                    found = Link.find(key);
+                    if (found != null) own = tryPair(key, found);
+                }
+            } catch (InterruptedException e) {
+                return;
+            }
+            String there = found;
+            byte[] mine = own;
+            ui.post(() -> {
+                joining = false;
+                if (isDestroyed()) return;
+                if (mine == null) {
+                    note.setText("No PC with this code. Codes last ten minutes and work once. Is Smooth running there, are both on the same Wi-Fi, and did you allow Smooth in the Windows firewall?");
+                    return;
+                }
+                host = there;
+                try {
+                    kept.edit().putString("secret", Vault.lock(mine)).putString("host", there).apply();
+                } catch (java.security.GeneralSecurityException | IOException e) {
+                    note.setText("This phone could not keep the secret safe. Try again with a new code.");
+                    return;
+                }
+                hideKeyboard();
+                paired(mine);
+            });
+        });
+    }
+
+    private static byte[] tryPair(byte[] key, String at) {
+        try {
+            return Link.pair(key, at);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private void forget() {
@@ -513,6 +551,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int what, int result, Intent data) {
+        if (what == SCAN && data != null && link == null) {
+            String[] t = Link.ticket(String.valueOf(data.getStringExtra(Scan.FOUND)));
+            if (t != null) connect(t[0], t[1]);
+            else note.setText(data.getStringExtra(Scan.WRONG));
+            return;
+        }
         if (what != SPEECH || result != RESULT_OK || data == null) return;
         List<String> heard = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (heard != null && !heard.isEmpty()) send(heard.get(0));
