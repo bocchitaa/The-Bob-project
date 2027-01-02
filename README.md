@@ -1,93 +1,97 @@
 <p align="center"><img src="assets/bob_full.png" width="240" alt="Bob, a chef with a big moustache, holding a blue sign that says BOB"></p>
 
-# The Bob project
+# Meet Bob
 
-> [!TIP]
-> **There is a better and faster Bob: [No API, local](../../tree/no-api-local).**
-> His voice and his ears run on your PC: no waiting, no key, no account.
-> His sound files are not included. The folder [voice](../../tree/no-api-local/voice) there lists them; a line without a file he writes instead.
+Bob is a voice assistant for Windows. Say "Bob, open YouTube" and he opens it.
 
-Bob is a voice assistant for Windows. Say "Bob, open YouTube" and he does it, in English or with short Bangla commands.
-He opens apps and folders, handles windows and sound, plays music and videos, keeps lists and reminders, does sums, and
-knows over 200 tasks. What you say is turned into words on your own PC.
+He knows over 200 tasks, in English and with short Bangla commands:
+- opens apps, folders and websites
+- plays music and videos
+- handles your windows, tabs and sound
+- keeps lists, timers and reminders
+- does sums, takes notes and takes screenshots
 
-Free software under the GPL-3.0. The parts of others he uses are in [NOTICE.txt](NOTICE.txt).
+He understands you right on your PC. No account, no key.
 
-## Install him
-Download **Bob Setup.exe** from the [releases](../../releases), open it, choose a folder and press Install. It needs no administrator rights.
-Windows may say "Windows protected your PC", because the file is not signed: click "More info", then "Run anyway".
-On the first start he downloads his ears, 210 MB, once.
+## Install
+1. Download **Bob.zip** from the [releases](../../releases/latest) and extract it.
+2. Open **Bob-Setup.exe** and press Install. It needs no administrator rights.
+3. Say "Bob".
 
-Or build him from this code: put this folder where it can stay and double-click **Install Bob.bat**. It needs Python 3.11 or
-newer from python.org and takes some minutes. `python setup\build.py` then makes the setup.
+Windows may warn you because I haven't signed the file. Click "More info", then "Run anyway".
+On his first start he downloads 210 MB, once. That's what he needs to understand speech.
 
-He works alone. If Smooth Bocchita Edition is installed too, he shows up on its bar by himself.
-An older Bob's settings, lists, voices and speech models are copied from %LOCALAPPDATA%\BOB once; the old files stay there.
+## Give him a voice
+Bob comes without a voice and writes his answers. Put your sound files in the `voice` folder and he talks.
 
-His settings are in the folder data. The Fish Audio key in it is encrypted for your Windows account.
-Do not share the folder data: your voice ID, chat and lists are in it too.
+- Files named after the line, like `Yes sir.wav`, go straight in.
+- Anything else goes in a subfolder: `Greetings` plays when he starts, `Done` when he finishes a task.
 
-## Your key and voice ID
-**There is no key and no voice ID in this code. You use your own.**
-1. Make an account on [fish.audio](https://fish.audio) and create an API key there. Using it can cost credit.
-2. Copy the ID from the page of the voice you want. Only use a voice you are allowed to use.
-3. Paste both in Bob's window, on the first page or later under Voice. Never write them into the code.
+Put the files in the `voice` folder from the zip before you install, and the setup takes them along. Later you find the
+folder under Voice > Open folder. WAV, MP3 and FLAC work, M4A doesn't. All 72 lines are in the [voice guide](voice/README.md).
 
-Without them he works too, and writes his answers instead of saying them.
+Only use a voice you're allowed to use.
 
-## What stays private
-- **Never share the folder `data`.** It holds your voice ID, encrypted key, chat, lists, notes, saved voices, the last recording
-  and a log of what he heard. `.gitignore` keeps it out of git.
-- Your microphone is only listened to on your PC. No recording is sent anywhere.
-- What does go out: the text of his answers and your voice ID go to Fish Audio, and what you search for goes to that website.
-  "Search my screen" sends a picture of your screen to Google Lens.
-- If a key ever gets out, delete it on fish.audio and make a new one. Taking it out of the code later is not enough.
+## Talk to him
+- Say "Bob" and what you need: "Bob, open YouTube", "Bob ইউটিউব". Or press Print Screen, speak, and press it again.
+- Say only "Bob" and he comes up at the bottom of your screen with his sign, and listens.
+- You can type too, on the Talk page of his window. The Tasks page shows everything he can do.
+- Answers that change, like the time or your list, show up in his bubble.
+- Print Screen cuts him off while he talks.
+- "Quit Bob", "Goodbye Bob" or Ctrl + Alt + B closes him.
 
-Before you share a changed copy, type this once in the folder:
-```
-git config core.hooksPath .githooks
-```
-From then on `check_secrets.py` looks through every commit and stops it if there is a key, a voice ID or a private file in it.
+**Whisper mode:** say "Bob, whisper mode" and he does everything without a sound. "Bob, talk again" ends it.
 
-## Using him
-- Say "Bob" and what you need: "Bob, open YouTube", "Bob ইউটিউব". "Hey Bob" works too. Or press Print Screen, speak, press it again.
-- Click him on the bar of Smooth Bocchita Edition, or the big button in his window, and talk.
-- Everything he can do is on the Tasks page. He answers most of it aloud. What you see at once (tabs, keys, windows,
-  settings pages) he only writes, on the bar or as a notification.
-- There is one voice, your Fish Audio one. If that does not work, he writes instead of using another voice.
-- "Quit Bob", "Goodbye Bob" or Ctrl + Alt + B closes him completely.
-- He cannot hear you while he talks. To cut him off, press Print Screen.
+**Videos** open big, in a smaller window or in a corner. Pick one under System, or say "play ... in a window".
 
 ## Bangla
-A second small model listens for the short commands on the Tasks page under "বাংলা". It only knows those commands.
-If he often misses "বব", press Print Screen and say the command without his name. Hearing > Bangla commands switches it off.
-Polite talk works too: "Bob, একটু সাউন্ড বাড়িয়ে দিন". These commands open pages in Edge.
-"Bob নামাজ কয়টায়" opens today's prayer times for Dhaka. Those are worked out from the sun; your mosque may differ.
+Bob knows short Bangla commands, listed on the Tasks page under "বাংলা". Polite ones work too: "Bob, একটু সাউন্ড বাড়িয়ে দিন".
+"Bob নামাজ কয়টায়" shows today's prayer times for Dhaka. They're worked out from the sun, so your mosque may differ.
 
-## Videos
-System > Videos open: big, in a smaller window, or a small corner. Or say "play ... in a window". Over a game it is always the corner.
-A game in exclusive full screen covers it; one in borderless full screen does not.
+If he misses "বব", press Print Screen and say the command without his name.
 
-## Memory
-At rest only a tiny listener runs. A second BOB.exe, his ears, starts when you call him and ends 30 seconds after the last
-command (Hearing > Let go of his ears). Bangla makes the ears bigger while they are awake.
+## Privacy
+- Your microphone is only listened to on your PC. No recording is sent anywhere.
+- What you search for goes to that website. "Search my screen" sends a picture of your screen to Google Lens.
+- His settings, chat, lists and last recording are in the folder `data`. Don't share that folder.
 
-## He comes up when you call him
-Say only "Bob", or "Bob, come up": he rises in the middle of the bottom of the screen with his sign. The sign shines
-while he listens, and a speech bubble shows what you said and his answer. Click him to send him away.
-Other commands, like "Bob, open YouTube", run without him coming up.
-He never takes the keyboard away from your game or program. Over a game in "exclusive" full screen he cannot be seen.
-Switch it off under System > Come up when I call him.
+## Good to know
+- I've only run Bob on my own Windows 11 PC.
+- His bubble shows his usual words, even if your recording says something else.
+- A game in exclusive full screen covers him. Borderless is fine.
+- He can't hear you while he talks.
+- While he waits, only a small listener runs. The rest loads when you call him and goes away after 30 seconds.
 
-## Whisper mode
-Say "Bob, whisper mode": no voice, no beeps, no notification sounds. He does everything, and only comes up for answers
-you have to read, like the time or a reminder.
-"Bob, whisper mode off" or "Bob, talk again" ends it. It is also under Voice and in the menu of his tray icon, and
-stays on after a restart. Music and videos you ask for still play with sound.
+Something doesn't work? Open an [issue](../../issues).
 
-## Chat
-The Talk page keeps the last 100 commands and answers, on this PC only. "Clear" deletes them.
+## Extra: the phone app
+You don't need this. Bob works fully on your PC without the app and without Smooth.
+
+If you want it, there's an Android app to talk or type to Bob from your phone, over your home Wi-Fi.
+It needs Android 10 or newer, and Smooth Bocchita Edition on the PC, which lets the phone in and wakes Bob.
+**It needs the next version of [Smooth](https://github.com/bocchitaa/Smooth-Bocchita-Edition). The one that's out now can't connect yet.**
+
+1. Install **Bob.apk** from the [releases](../../releases/latest) on your phone.
+2. On the PC, open Bob > Phone > Show a code.
+3. Type the code into the app. If Windows asks about the firewall, allow Smooth.
+
+The app is new and hasn't been tried on a real phone yet. Whoever holds your unlocked phone can give your PC commands.
+You can remove a phone on the same page.
+
+## Build him from the code
+Download the code, put the folder where it can stay and double-click **Install Bob.bat**. It needs Python 3.11 or newer.
+`python setup\build.py` makes the setup. `phone app/build.sh` makes the Android app, with your own signing key.
+
+Before you share a changed copy, run `git config core.hooksPath .githooks` once. It stops a commit that has a key or a private file in it.
+
+The older version with a Fish Audio voice is in the branch [fish-audio](../../tree/fish-audio).
 
 ## Remove him
-Windows Settings > Apps > Bob, or System > Remove Bob in his window. It asks if you want to keep your settings, chat and voices.
-If you built him from the code, use **Uninstall Bob.bat**. Your screenshots always stay.
+Windows Settings > Apps > Bob. Your voice files and screenshots stay.
+If you built him from the code, use **Uninstall Bob.bat**.
+
+## Licence
+GPL-3.0. The parts of others he uses are in [NOTICE.txt](NOTICE.txt).
+
+## A note
+I have nothing against Gordon Ramsay, I love him. I would call him sir a million times to make up for this.

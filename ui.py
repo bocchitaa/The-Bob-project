@@ -15,6 +15,7 @@ import autostart
 import bob
 import ear
 import paths
+import phone
 import popup
 import remove
 import settings
@@ -181,7 +182,7 @@ def answer_calls(door, app):
     # The Smooth bar knocks here, and so does a second BOB.exe.
     # The door is open to programs on this PC only, and they can only ask what is listed here.
     wishes = {b"talk": bob.talk_button, b"show": app.open_settings, b"bye": app.quit,
-              b"here": lambda: None}
+              b"here": lambda: None, b"start": lambda: None}
     while True:
         try:
             caller, _ = door.accept()
@@ -189,7 +190,11 @@ def answer_calls(door, app):
             return  # Bob is closing
         try:
             caller.settimeout(1)
-            word = caller.recv(16).strip()
+            word = caller.recv(64)
+            if word.startswith(b"phone "):
+                threading.Thread(target=phone.serve, args=(caller, word), daemon=True).start()
+                continue
+            word = word.strip()
             if word in (b"watch", b"watch bar"):
                 threading.Thread(target=tell_state, args=(caller, app, word == b"watch bar"),
                                  daemon=True).start()
@@ -244,6 +249,8 @@ class App:
         bob.show = self.write
         bob.jobs.on_quit = lambda: self.asked.append(self.quit)
         bob.jobs.on_whisper = self.whisper
+        phone.app = self
+        phone.catch_up()
         self.popup = popup.Popup(root, self)
         self.quiet = quiet and bob.ears_ready() and self.values["set_up"]  # the first download is worth a window
         self.splash = None if self.quiet else Splash(root)  # its pictures are only loaded when they are shown
@@ -412,23 +419,33 @@ def leave_address():
         print("Could not leave the address:", error)
 
 
-def main(quiet=False):
+def main(quiet=False, for_phone=False):
     only_one = socket.socket()
+    if os.name == "nt":
+        only_one.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)  # nobody else can take this door as well
     try:
         only_one.bind(("127.0.0.1", 47622))  # fails if BOB is already running
         only_one.listen(4)
     except OSError:
-        if quiet:
-            return  # Smooth or Windows started him twice; nobody asked for a window
-        print("BOB is already running, showing his window.")
+        if for_phone:
+            return
+        # Started twice by Smooth or Windows: nobody asked for a window. But if only his small form for the phone runs, it makes room.
+        print("BOB is already running." if quiet else "BOB is already running, showing his window.")
         try:
             with socket.create_connection(("127.0.0.1", 47622), 1) as running:
-                running.sendall(b"show")
+                running.sendall(b"start" if quiet else b"show")
         except OSError:
             pass
         return
     leave_address()
+    if for_phone:
+        return phone.small(only_one)
     autostart.follow()
+    if paths.FROZEN:
+        try:
+            bob.make_voice_folders()
+        except OSError as error:
+            print("Could not make the voice folders:", error)
     if os.name == "nt":
         import ctypes
         try:

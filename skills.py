@@ -1212,6 +1212,26 @@ def _sayings():
             yield words, one, found
 
 
+def sayings():
+    # Every command without words of your own in it, also the dangerous ones: words.py asks before it does those
+    import jobs
+    for one in FIRST:
+        found = one.pattern.fullmatch(jobs.clean(one.say))
+        if found and (not any(found.groups()) or one.say in ("Scroll down", "Make the screen darker")):
+            yield one.say.lower()
+
+
+# Commands that take whatever you say after them, so they can take a sentence that was meant for another one
+LOOSE = {"Go into thesis", "Open the folder thesis", "Open the file report", "Find files called budget", "Run Spotify", "Switch to Chrome", "Brightness 60",
+         "Type good morning", "Say good evening everyone", "What is 5 miles in kilometers", "Close Notepad", "Open the screenshots folder"}
+EXACT = [s for s in FIRST if s.say not in LOOSE]
+FIRST.sort(key=lambda s: s.say in LOOSE)
+
+
+def exact(command):
+    return any(one.pattern.fullmatch(command) for one in EXACT)
+
+
 def nearly(command):
     # "minimize dis" -> "minimise this", or None
     squeezed = command.replace(" ", "")

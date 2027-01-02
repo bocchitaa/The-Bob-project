@@ -1,0 +1,28 @@
+<resources>
+  <color name="blue">#1f66ee</color>
+  <color name="light">#a9c8fb</color>
+  <color name="side">#ffffff</color>
+  <color name="chosen">#e2ecff</color>
+  <color name="page">#edf3fd</color>
+  <color name="card">#ffffff</color>
+  <color name="line">#e3ebf8</color>
+  <color name="field">#edf3fd</color>
+  <color name="text">#10213f</color>
+  <color name="soft">#5b6d8c</color>
+  <color name="off">#bccbe3</color>
+  <color name="sky">#68aaff</color>
+  <color name="sea">#1f66ee</color>
+  <color name="counter">#cfe0fb</color>
+  <bool name="light">true</bool>
+  <string name="app">Bob</string>
+  <style name="Look" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowActionBar">false</item>
+    <item name="android:colorAccent">@color/blue</item>
+    <item name="android:windowBackground">@color/page</item>
+    <item name="android:windowLightStatusBar">@bool/light</item>
+    <item name="android:windowLightNavigationBar">@bool/light</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+</resources>

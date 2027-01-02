@@ -1,0 +1,17 @@
+<resources>
+  <color name="blue">#3d86ff</color>
+  <color name="light">#3a5689</color>
+  <color name="side">#0d182b</color>
+  <color name="chosen">#1c3157</color>
+  <color name="page">#0a1220</color>
+  <color name="card">#131f36</color>
+  <color name="line">#223456</color>
+  <color name="field">#1c2c4c</color>
+  <color name="text">#eaf1ff</color>
+  <color name="soft">#93a8cc</color>
+  <color name="off">#3a4f7d</color>
+  <color name="sky">#265cbe</color>
+  <color name="sea">#123070</color>
+  <color name="counter">#2a4170</color>
+  <bool name="light">false</bool>
+</resources>

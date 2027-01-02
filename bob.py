@@ -1,7 +1,6 @@
 # BOB - say "Hey Bob", or press Print Screen, speak, press it again.
 # This file is the engine; ui.py draws the windows. Start with start_bob.pyw.
 
-import hashlib
 import json
 import os
 import queue
@@ -16,13 +15,12 @@ import sounddevice as sd
 
 import bangla
 import ear
-import fish
 import jobs
 import paths
 import skills
 import tasks
 
-# The big parts (speech, Fish Audio) are loaded where they are first needed.
+# The big parts (speech) are loaded where they are first needed.
 # Loading them here would keep Bob's window from showing for seconds.
 
 RATE = 16000                 # sound quality the ear expects
@@ -34,14 +32,10 @@ AWAKE_SECONDS = 10           # time to give a command after only saying "Hey Bob
 WAKE = re.compile(r"^\W*(?:(?:hey|hay|hi|ok|okay|a)\W+)?(?:bob|bobby|bobb|bop)\b\W*"
                   r"|^\W*(?:hey|hi)\W+(?:pop|bub|bab|rob)\b\W*", re.IGNORECASE)
 
-# Fish Audio settings
-FISH_API_KEY = ""            # set in the settings window, never in the code
-VOICE_ID = ""                # set in the settings window, never in the code
-FISH_MODEL = "s3-pro-free"
 VOICE_RATE = 24000           # sound quality of BOB's voice
 
-VOICE_CACHE = paths.DATA / "voice_replies"  # saved replies
-VOICE_CACHE.mkdir(exist_ok=True)
+VOICE = paths.HOME / "voice", paths.DATA / "voice"  # your voice lines, named after their words or sorted into the subfolders of jobs.KINDS
+SOUNDS = (".wav", ".mp3", ".flac")
 
 recordings = queue.Queue()   # finished recordings waiting to be understood
 stop_talking = threading.Event()
@@ -53,6 +47,7 @@ hearing = ear.Ear()          # speech to words, a process that is only there whi
 called = False               # "Hey Bob" was heard, the sentence is still going on
 fresh = bytearray()          # what the "Hey Bob" listener has not heard yet
 speaker = None               # sound output, opened before it is needed
+last_line = None             # the sound file he played last
 around = bytearray()         # what the mic hears while waiting for "Hey Bob"
 speaking = threading.Event()
 wake_on = True               # the settings window changes these
@@ -73,13 +68,11 @@ state = "loading"            # loading, idle, listening, talking or off
 problem = ""                 # why BOB stopped, if he did
 level = 0.0                  # how loud the mic hears right now, 0 to 1
 restart_mic = threading.Event()
-new_voice = threading.Event()
 
 
 def apply(values):
     # Takes the choices from the settings window
-    global wake_on, print_screen_on, greeting_on, volume, microphone, AWAKE_SECONDS, VOICE_ID
-    global FISH_API_KEY
+    global wake_on, print_screen_on, greeting_on, volume, microphone, AWAKE_SECONDS
     wake_on = values["wake"]
     print_screen_on = values["print_screen"]
     greeting_on = values["greeting"]
@@ -87,9 +80,6 @@ def apply(values):
     volume = values["volume"] / 100
     AWAKE_SECONDS = values["wait"]
     jobs.GAME_PATH = values["game"]
-    if values["fish_key"] != FISH_API_KEY:
-        FISH_API_KEY = values["fish_key"]
-        new_voice.set()
     jobs.BROWSER, jobs.VIDEO = values["main_browser"], values["video"]
     hearing.rest = values["rest"]
     if values["big_ear"] != hearing.big or values["bangla"] != hearing.bangla:
@@ -98,9 +88,6 @@ def apply(values):
     if values["microphone"] != microphone:
         microphone = values["microphone"]
         restart_mic.set()
-    if values["voice_id"] != VOICE_ID:
-        VOICE_ID = values["voice_id"]
-        new_voice.set()
 
 
 def set_whisper(on):
@@ -180,23 +167,56 @@ def talk_button():
     beep(1200 if awake_until else 700)
 
 
-def _voice_path(text):
-    key = hashlib.md5(f"{VOICE_ID}:{FISH_MODEL}:{text}".encode("utf-8")).hexdigest()
-    name = "".join(c for c in text if c.isalnum() or c == " ")[:40].strip()
-    return VOICE_CACHE / f"{name} {key[:8]}.wav"
+def _plain(name):
+    # "03 - yes, sir" and "Yes sir" are the same line
+    return re.sub(r"[\W_]", "", spoken_words(name).lower()).lstrip("0123456789")
+
+
+def voice_files():
+    # All your voice lines: (by their words, by the subfolder they are in)
+    named, sorted_in = {}, {}
+    for top in VOICE:
+        for file in sorted(top.rglob("*")):
+            if file.suffix.lower() not in SOUNDS:
+                continue
+            kind = next((k for k in jobs.KINDS if k.lower() in map(str.lower, file.relative_to(top).parts[:-1])), "")
+            named.setdefault((kind, _plain(file.stem)), file)
+            if kind:
+                sorted_in.setdefault(kind, []).append(file)
+    return named, sorted_in
+
+
+def _voice_path(text, files=None):
+    # A file named after the words comes first, then any file in the subfolder for this kind of line
+    named, sorted_in = files or voice_files()
+    words, kind = _plain(text), jobs.kind_of(text)
+    exact = named.get((kind, words)) or named.get(("", words))
+    if exact:
+        return exact
+    files = sorted_in.get(kind, [])
+    own = {_plain(line) for line in jobs.KINDS.get(kind, ("", ()))[1]}
+    files = [f for f in files if _plain(f.stem) not in own] or files
+    if files:
+        return random.choice([f for f in files if f != last_line] or files)
+    return VOICE[0] / ("".join(c for c in spoken_words(text) if c.isalnum() or c == " ").strip() + ".wav")
+
+
+def make_voice_folders(top=VOICE[0]):
+    # A subfolder for each kind of line, with a note of what goes there
+    for kind, (when, lines) in jobs.KINDS.items():
+        (top / kind).mkdir(parents=True, exist_ok=True)
+        note = f"{kind}\n\nBob plays these {when}.\nAny file name works: WAV, MP3 or FLAC. With more than one file he changes between them.\n\n"
+        note += "What he says here himself:\n" + "".join(f"- {spoken_words(line)}\n" for line in lines)
+        (top / kind / "What goes here.txt").write_text(note, encoding="utf-8")
 
 
 def _load_voice(text):
-    # Sound from the disk, or None if Fish Audio was never asked for it. Reading it takes no time worth the memory.
-    path = _voice_path(text)
-    if not path.exists():
-        return None
-    try:
-        with wave.open(str(path), "rb") as file:
-            return _trim(file.readframes(file.getnframes()))
-    except (wave.Error, EOFError):
-        path.unlink(missing_ok=True)
-        return None
+    # Reading it from the disk takes no time worth the memory
+    global last_line
+    import miniaudio
+    last_line = _voice_path(text)
+    sound = miniaudio.decode(last_line.read_bytes(), miniaudio.SampleFormat.SIGNED16, 1, VOICE_RATE)
+    return _trim(sound.samples.tobytes())
 
 
 def _trim(sound):
@@ -206,29 +226,6 @@ def _trim(sound):
     if not loud.size:
         return sound
     return sound[max(0, int(loud[0]) - VOICE_RATE // 50) * 2:]  # keep 20 ms
-
-
-def _download_voice(text):
-    # Gives the sound piece by piece, and saves it once it has all arrived
-    if not FISH_API_KEY or not VOICE_ID:
-        raise RuntimeError("no Fish Audio key or voice ID yet, add them in Bob's window under Voice")
-    sound = bytearray()
-    for chunk in fish.stream(FISH_API_KEY, text, VOICE_ID, FISH_MODEL, VOICE_RATE):
-        sound += chunk
-        yield chunk
-    if len(sound) < 2:
-        raise RuntimeError("Fish Audio sent no sound")
-    if text not in jobs.ALL_REPLIES:
-        return  # the time or an answer to a sum: never needed twice
-    data = bytes(sound[:len(sound) // 2 * 2])
-    path = _voice_path(text)
-    temp = path.with_suffix(".tmp")  # a broken save is never reused
-    with wave.open(str(temp), "wb") as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(VOICE_RATE)
-        file.writeframes(data)
-    temp.replace(path)
 
 
 def open_speaker():
@@ -242,10 +239,9 @@ def open_speaker():
         print("Sound device error:", error)
 
 
-def speak_online(text):
+def play_line(text):
     global speaker
-    saved = _load_voice(text)
-    chunks = [saved] if saved is not None else _download_voice(text)
+    sound = _load_voice(text)
     stream, speaker = speaker, None
     if stream is not None:
         try:
@@ -257,14 +253,9 @@ def speak_online(text):
         stream = sd.RawOutputStream(samplerate=VOICE_RATE, channels=1,
                                     dtype="int16", latency="low")
     with stream as output:  # starts it now, closes it after the last word
-        rest = b""
-        for chunk in chunks:
-            chunk = rest + chunk
-            even = len(chunk) // 2 * 2  # only whole samples can be played
-            rest = chunk[even:]
-            for at in range(0, even, 4800):  # small pieces, so the key can cut in
-                if not stop_talking.is_set():
-                    output.write(louder_or_quieter(chunk[at:min(at + 4800, even)]))
+        for at in range(0, len(sound), 4800):  # small pieces, so the key can cut in
+            if not stop_talking.is_set():
+                output.write(louder_or_quieter(sound[at:at + 4800]))
     open_speaker()  # ready for next time
 
 
@@ -288,13 +279,27 @@ mouth = threading.RLock()    # one voice at a time
 
 
 def speak(text, even_if_quiet=False):
-    # In his own voice or not at all: without the internet or the key it is written instead.
+    # In his own voice or not at all: what has no saved line is shown instead.
     print("BOB:", spoken_words(text))
     if whisper or jobs.quiet and not even_if_quiet:
         return write(text)  # you told him to be silent: he still does the job
+    if not _voice_path(text).exists():
+        # The usual replies are only written. What you asked for, like the time, he comes up to show.
+        return write(text) if text in jobs.ALL_REPLIES else show_up(text)
     put_up(" ".join(spoken_words(text).split()))
     with mouth:
         _speak(text)
+
+
+def show_up(text):
+    # There is no saved line for it, like the time or a reminder: he comes up, shows it and says a short line that is saved
+    global must_show
+    must_show = True
+    put_up(" ".join(spoken_words(text).split()), 8)
+    line = jobs.tasks.REMINDER if text.startswith(jobs.tasks.REMINDER[:-1]) else jobs.SHOT_OPEN
+    if _voice_path(line).exists():
+        with mouth:
+            _speak(line)
 
 
 def _speak(text):
@@ -303,46 +308,15 @@ def _speak(text):
         if not mic_on:  # never talk over a new recording
             stop_talking.clear()
     try:
-        speak_online(text)
+        play_line(text)
     except Exception as error:
-        print("Fish Audio error:", error)
+        print("Could not play it:", error)
         write(text)
     finally:
         time.sleep(0.2)
         with mic_lock:
             around.clear()
         speaking.clear()
-
-
-saving = threading.Lock()
-
-
-def save_all_voices():
-    # Downloads every fixed reply, each one only once, ever. In the background: Bob is ready before it ends.
-    with saving:
-        _save_all_voices()
-
-
-def _save_all_voices():
-    missing = [text for text in jobs.ALL_REPLIES if not _voice_path(text).exists()]
-    if missing and not (FISH_API_KEY and VOICE_ID):
-        print(f"{len(missing)} replies are only written until the Fish Audio key and voice ID are in the settings.")
-        return
-    failed = 0
-    for number, text in enumerate(missing, 1):
-        print(f"Saving voice reply {number} of {len(missing)}: {text}")
-        for attempt in range(3):
-            try:
-                for _ in _download_voice(text):
-                    pass
-                break
-            except Exception as error:
-                print("Could not save it:", error)
-                time.sleep(2)
-        else:
-            failed += 1
-    if failed:
-        print(f"WARNING: {failed} voice replies are not saved yet. Restart BOB to retry.")
 
 
 def beep(pitch):
@@ -485,9 +459,33 @@ def handle(heard):
         _handle(heard)
 
 
-def typed(command):
+def in_english(command):
     if re.search("[\u0980-\u09ff]", command):  # Bangla letters
-        command = bangla.understand(re.sub(r"^\W*(?:hey )?bob\b\W*", "", command, flags=re.IGNORECASE))[0] or command
+        return bangla.understand(re.sub(r"^\W*(?:hey )?bob\b\W*", "", command, flags=re.IGNORECASE))[0] or command
+    return command
+
+
+def from_phone(command):
+    # Does it, and gives the answer back to be read on the phone. Nothing is said aloud at the PC.
+    with one_at_a_time:
+        jobs.from_afar = True  # no calculator in front of your film
+        try:
+            answers = work_out(in_english(command))
+        finally:
+            jobs.from_afar = False
+    return " ".join(filter(None, map(spoken_words, answers))) or "Done."
+
+
+def apply_quietly(values):
+    # For the small Bob: only what matters without a microphone
+    global whisper, volume
+    whisper, volume = values["whisper"], values["volume"] / 100
+    jobs.GAME_PATH = values["game"]
+    jobs.BROWSER, jobs.VIDEO = values["main_browser"], values["video"]
+
+
+def typed(command):
+    command = in_english(command)
     # A command from the window. On a thread of its own, so the window goes on.
     def work():
         with_com()
@@ -513,9 +511,8 @@ def _handle(heard):
         thinking = False
 
 
-def _do(heard):
-    global awake_until
-    awake_until = 0.0
+def work_out(heard):
+    # Does what you said and gives all his answers. Both go into the chat.
     try:
         if jobs.waiting_for_claude:
             answers = [jobs.ask_claude(heard)]
@@ -526,13 +523,20 @@ def _do(heard):
         answers = [jobs.FAILED]
     answers = [jobs.UNKNOWN if answer is None else answer for answer in answers]
     remember(jobs.clean(heard), " ".join(filter(None, map(spoken_words, answers))))
+    return answers
+
+
+def _do(heard):
+    global awake_until
+    awake_until = 0.0
+    answers = work_out(heard)
     for answer in answers:
         if isinstance(answer, skills.Shown):
             print("BOB, written:", answer)
             write(answer)
         elif answer:  # "" means: say nothing
             speak(answer)
-    if jobs.waiting_for_claude:
+    if jobs.waiting_for_claude or jobs.maybe:  # "Did you mean ...?" You can answer without his name
         awake_until = time.time() + AWAKE_SECONDS
 
 
@@ -693,7 +697,6 @@ def listen():
         ear.download(name)
     wake = ear.Wake()
     ear.speech_end(bytes(RATE))
-    new_voice.clear()
 
     restart_mic.clear()
     for attempt in range(10):  # just after sign-in the sound system may not be ready
@@ -708,7 +711,6 @@ def listen():
     state = "idle"
     print(f"Ready after {time.time() - started:.1f} s")
     threading.Thread(target=skills.warm_up, daemon=True).start()
-    threading.Thread(target=save_all_voices, daemon=True).start()
     if greeting_on and not whisper:
         speak(jobs.greeting(time.localtime().tm_hour))
     guess = None
@@ -727,15 +729,11 @@ def listen():
                     restart_mic.clear()
                     stream.close()
                     stream = open_mic()
-                if new_voice.is_set():
-                    new_voice.clear()
-                    threading.Thread(target=save_all_voices, daemon=True).start()
                 if not mic_on:
                     for text in tasks.due():
                         beep(1200)
-                        if whisper:  # nothing to hear, so it stays up longer
-                            new_turn("Reminder")
-                            put_up(text, 30)
+                        new_turn("Reminder")
+                        put_up(text, 30)  # your words are only written, so they stay up longer
                         speak(text, True)
                 if mic_on:
                     guess = listen_ahead(guess)

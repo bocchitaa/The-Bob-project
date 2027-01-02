@@ -1,7 +1,13 @@
-# Yours alone: settings, voice ID, key, chat, notes, recordings and saved voices
+# Yours alone: settings, chat, notes and recordings
 /data/
 settings.json
 *.wav
+*.mp3
+*.flac
+*.m4a
+*.apk
+*.jks
+password.txt
 *.log
 .env
 # Made on your PC. Built files can hold the folder names of your PC.

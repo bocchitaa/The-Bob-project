@@ -19,16 +19,21 @@ if sys.stdout is None or paths.FROZEN or str(sys.executable).lower().endswith("p
 
 def selftest():
     # build.bat runs this to check that the exe has everything inside. It also fetches what he needs to hear.
-    import customtkinter, comtypes.client, numpy, ormsgpack, PIL.ImageGrab, psutil  # noqa
+    import customtkinter, comtypes.client, numpy, PIL.ImageGrab, psutil  # noqa
     import pycaw.pycaw, pynput.keyboard, pyperclip, pystray, sounddevice  # noqa
     import bob
     import ear
     import skills
-    import ui  # noqa
+    import miniaudio, phone, ui, words  # noqa
 
     for name in ("bob_full.png", "bob_icon.png", "bob.ico"):
         assert (paths.ASSETS / name).exists(), name
     assert len(skills.SKILLS) > 100
+    if paths.FROZEN:
+        bob.make_voice_folders()
+    lines = [line for line in bob.jobs.ALL_REPLIES if bob._voice_path(line).exists()]
+    assert all(bob._load_voice(line) for line in lines)
+    print("Voice lines ready:", len(lines))
     for name in ear.needed(bangla=True):
         ear.download(name)
     ear.Wake().hears(bytes(32000))
@@ -58,4 +63,4 @@ if "--remove" in sys.argv:  # "Uninstall Bob.bat" has asked already, and closed 
 
 import ui
 
-ui.main(quiet="--quiet" in sys.argv)
+ui.main(quiet="--quiet" in sys.argv, for_phone="--phone" in sys.argv)

@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="bob.phone" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+  <!-- Only to reach the PC at home. The microphone is not asked for: the phone's own speech window does that. -->
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <application android:label="@string/app" android:icon="@mipmap/icon" android:theme="@style/Look" android:allowBackup="false" android:dataExtractionRules="@xml/stay" android:supportsRtl="true">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="" android:windowSoftInputMode="adjustResize"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

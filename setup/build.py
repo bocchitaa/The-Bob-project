@@ -1,4 +1,4 @@
-# Makes "Bob Setup.exe". First run build.bat in the folder above, then this:  python setup\\build.py
+# Makes "Bob-Setup.exe". First run build.bat in the folder above, then this:  python setup\\build.py
 # It uses the C# compiler that is part of Windows. Nothing is downloaded, and the folder data is never packed.
 import shutil
 import subprocess
@@ -27,7 +27,7 @@ def compile(name, define, look, pictures, icon, payload, out):
     if payload is None:
         payload = folder / "payload.zip"
         zipfile.ZipFile(payload, "w").close()
-    refs = ["System.dll", "System.Core.dll", "Microsoft.CSharp.dll", "System.Xaml.dll", "System.Security.dll", "System.Web.Extensions.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll",
+    refs = ["System.dll", "System.Core.dll", "Microsoft.CSharp.dll", "System.Xaml.dll", "System.IO.Compression.dll", "System.IO.Compression.FileSystem.dll",
             r"WPF\PresentationFramework.dll", r"WPF\PresentationCore.dll", r"WPF\WindowsBase.dll"]
     done = subprocess.run([NET / "csc.exe", "/nologo", "/target:winexe", "/platform:x64", "/optimize+", "/warn:3", f"/define:{define}", f"/win32icon:{icon}", f"/win32manifest:{folder / 'app.manifest'}",
                            *(f"/reference:{NET / r}" for r in refs), f"/resource:{folder / 'page.xaml'},page.xaml", *(f"/resource:{folder / part}.png,{part}.png" for part in pictures),
@@ -55,8 +55,8 @@ def main():
     compile("bye", "BOB;BYE", looks.BYE, picture, icon, None, bye)
     code = subprocess.run(["git", "-C", BOB, "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()  # only what is in git
     source = pack(WORK / "source-code.zip", files=[(BOB / f, "Bob/" + f) for f in code])
-    inside = pack(WORK / "payload.zip", BOB / "dist/BOB", [(bye, "Uninstall Bob.exe"), (BOB / "NOTICE.txt", "NOTICE.txt"), (BOB / "LICENSE", "LICENSE.txt"), (source, "source-code.zip")])
-    out = BOB / "dist" / "Bob Setup.exe"
+    inside = pack(WORK / "payload.zip", BOB / "dist/BOB", [(bye, "Uninstall Bob.exe"), (BOB / "NOTICE.txt", "NOTICE.txt"), (BOB / "LICENSE", "LICENSE.txt"), (source, "source-code.zip"), (BOB / "voice/README.md", "voice/READ ME.txt")])
+    out = BOB / "dist" / "Bob-Setup.exe"
     compile("bob", "BOB", looks.BOB, picture, icon, inside, out)
     print(out)
 

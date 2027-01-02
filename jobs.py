@@ -17,6 +17,7 @@ from urllib.request import Request, urlopen
 
 import paths
 import skills
+import words
 import tasks
 
 # Put your game's full path between the quotes.
@@ -54,8 +55,7 @@ SITES = {
     "overleaf": "https://overleaf.com", "kaggle": "https://kaggle.com", "google colab": "https://colab.research.google.com",
 }
 
-# What BOB says. [words in brackets] tell the voice how to say it.
-# Change a line here and it is saved again on the next start.
+# What BOB says. A line is heard if the folder voice has a sound named after its words. [Words in brackets] only say how it was said.
 READY = "[pause] Your Bob is ready for bobbing, sir."
 BAKING = "[pause] Bob is ready for baking, sir."
 COOK = "[clears throat] You say, I cook, you eat."
@@ -93,7 +93,30 @@ LENS = "Google Lens is looking at it, sir."
 ALL_REPLIES = (READY, BAKING, COOK, MIDDAY, EVENING, *YES, *DONE, *ON_IT, *PLAYING,
                SHOT, SHOT_OPEN, NO_SHOT, STOPPED, ASK, NEVER_MIND, PASTE, FAILED,
                UNKNOWN, NO_GAME, NO_VOLUME, NO_BRAVE, GOOD_NIGHT, GOODBYE, SOUND_BACK, NO_NUMBERS, BY_ZERO,
-               CLOSED, NOT_OPEN, CANT_CLOSE, NO_VIDEO, PIP_ON, PIP_OFF, MOVED, LENS, *tasks.FIXED, *skills.FIXED)
+               CLOSED, NOT_OPEN, CANT_CLOSE, NO_VIDEO, PIP_ON, PIP_OFF, MOVED, LENS, tasks.REMINDER, *tasks.FIXED, *skills.FIXED)
+
+# The subfolders of the folder voice: (when he plays what is in there, the lines it is for)
+KINDS = {
+    "Greetings": ("when he starts", (READY, BAKING, COOK, MIDDAY, EVENING)),
+    "When you call him": ("when you only say his name", (*YES, ASK)),
+    "Doing a task": ("when he starts on something you asked for", (*ON_IT, *PLAYING, LENS)),
+    "Done": ("when something is done", (
+        *DONE, SHOT, STOPPED, NEVER_MIND, PASTE, SOUND_BACK, CLOSED, PIP_ON, PIP_OFF, MOVED, skills.MADE, skills.NOTED, skills.FORGOTTEN, skills.STARTED,
+        tasks.ADDED, tasks.CROSSED, tasks.CLEARED, tasks.CANCELLED, tasks.TIMER_ON, tasks.WILL_REMIND)),
+    "Did not understand": ("when you should say it again", (UNKNOWN, NO_VOLUME, NO_NUMBERS, tasks.NO_TIME)),
+    "Did not work": ("when he can not do it or can not find it", (
+        FAILED, NO_SHOT, NO_GAME, NO_BRAVE, BY_ZERO, NOT_OPEN, CANT_CLOSE, NO_VIDEO, tasks.NOT_THERE, skills.NO_FOLDER, skills.NO_FILE, skills.NO_APP,
+        skills.NO_WINDOW, skills.NOT_HERE, skills.TOP, skills.THERE, skills.NO_NOTES, skills.NOTHING_TO_STOP, skills.NOT_STARTED, skills.OFFLINE,
+        skills.NOTHING_COPIED, tasks.EMPTY, tasks.NO_REMINDERS)),
+    "Time is up": ("when a timer is over or a reminder is due", (tasks.TIME_UP, tasks.REMINDER)),
+    "Goodbye": ("when you quit him, say good night or shut down the PC", (GOODBYE, GOOD_NIGHT, skills.IN_A_MINUTE)),
+    "Here it is": ("when he shows you an answer, like the time", (SHOT_OPEN, skills.ONLINE, skills.SHOWN)),
+}
+
+
+def kind_of(text):
+    return next((kind for kind, (_, lines) in KINDS.items() if text in lines), "")
+
 
 # You see for yourself that these are done: in whisper mode he does not come up for them
 PLAIN = (*DONE, *ON_IT, *PLAYING, SHOT, SHOT_OPEN, STOPPED, NEVER_MIND, CLOSED, PIP_ON, PIP_OFF, MOVED, LENS)
@@ -646,6 +669,49 @@ def open_game():
     return random.choice(ON_IT)
 
 
+CALCULATOR_KEYS = {**{str(n): 0x30 + n for n in range(10)}, "+": 0x6B, "-": 0x6D, "*": 0x6A, "/": 0x6F, ".": 0x6E}
+
+
+from_afar = False            # True while he works for the phone
+
+
+def on_calculator(sum_text):
+    # Opens the calculator and types the sum there, so you see it. None if that does not work: then Bob shows the answer.
+    if from_afar or len(sum_text) > 40:
+        return None
+    if os.name != "nt" or not set(sum_text) <= {*CALCULATOR_KEYS, "@"} or not re.match(r"\d", sum_text):
+        return None
+    find = lambda: next((w for w, title, pid, program in windows() if title == "Calculator"), None)
+    window = find()
+    if not window:
+        subprocess.Popen("calc.exe")
+        for _ in range(40):
+            time.sleep(0.15)
+            window = find()
+            if window:
+                time.sleep(0.6)  # it is still drawing itself
+                break
+    if not window or not bring_forward(window):  # never type into another program
+        return None
+    mixed = re.search(r"[+-]", sum_text) and re.search(r"[*/]", sum_text)
+    if mixed:  # the plain calculator does not know that times comes before plus, the scientific one does
+        key(0x12); key(0x32); key(0x32, up=True); key(0x12, up=True)
+        time.sleep(0.6)
+    for sign in [None, *sum_text, "="]:
+        if user32().GetForegroundWindow() != window:
+            return None
+        code = 0x1B if sign is None else 0x0D if sign == "=" else 0x32 if sign == "@" else CALCULATOR_KEYS[sign]
+        if sign == "@":
+            key(0x10)  # Shift + 2 is the square root there
+        key(code)
+        key(code, up=True)
+        if sign == "@":
+            key(0x10, up=True)
+            break  # it shows the answer at once
+        time.sleep(0.03)
+    return SHOT_OPEN
+
+
 def maths(command):
     text = command
     starters = ("calculate ", "what is ", "what's ", "how much is ", "solve ", "tell me ")
@@ -655,18 +721,18 @@ def maths(command):
 
     # "add five and seven" style
     for start, joiner, sign in (("add ", " and ", " plus "), ("multiply ", " by ", " times ")):
-        if text.startswith(start) and joiner in text:
+        if text.startswith(start) and joiner in text.removeprefix(start):
             left, right = text.removeprefix(start).rsplit(joiner, 1)
             text = left + sign + right
 
     if text.startswith("square root of "):
         n = to_number(text.removeprefix("square root of "))
         if n is not None:
-            return f"{n ** 0.5:.10g}"
+            return on_calculator(f"{n:g}@") or f"{n ** 0.5:.10g}"
     if " percent of " in text:
         a, b = (to_number(x) for x in text.split(" percent of ", 1))
         if a is not None and b is not None:
-            return f"{a * b / 100:.10g}"
+            return on_calculator(f"{a:g}*{b:g}/100") or f"{a * b / 100:.10g}"
 
     signs = {"plus": "+", "minus": "-", "times": "*", "multiplied by": "*",
              "into": "*", "divided by": "/"}
@@ -687,9 +753,10 @@ def maths(command):
     if len(pieces) == 1:
         return None
     try:
-        return f"{eval(sum_text):.10g}"  # safe: only our numbers and signs
+        answer = f"{eval(sum_text):.10g}"  # safe: only our numbers and signs
     except ZeroDivisionError:
         return BY_ZERO
+    return on_calculator(sum_text) or answer
 
 
 PIP_WORDS = r"(?:picture (?:in|and|an) picture|pip|p i p|a small window|the corner|a corner)"
@@ -916,7 +983,40 @@ def special(command):
     return None
 
 
+maybe = None                 # what he asked about last: [the commands it could have been], and when
+YOURS = ("type ", "write down ", "repeat ")  # what comes after these is never changed
+NOT_FOUND = (skills.NO_APP, skills.NO_FOLDER, skills.NO_FILE, skills.NO_WINDOW, NO_VOLUME, None)
+
+
+def did_you_mean(commands):
+    global maybe
+    maybe = commands, time.time()
+    return f"Did you mean “{commands[0]}”?"
+
+
 def run(command):
+    # The words he knows first, then your own words for the same, then the closest command. If that is not sure, he asks.
+    global maybe
+    asked, maybe = maybe, None
+    if asked and time.time() - asked[1] < 60:
+        if re.fullmatch(r"(?:yes|yeah|yep|yup|ya|sure|ok|okay|correct|right|exactly|do it|that one|i did|of course)(?: (?:please|sir|bob|i did|do it|that one|that's right))*", command):
+            return _run(clean(asked[0][0]))
+        if re.fullmatch(r"(?:no|nope|nah|wrong|not that|never mind|cancel)(?: (?:sir|bob|thanks|thank you|not that(?: one)?|i didn't|the other one))*", command):
+            return did_you_mean(asked[0][1:]) if asked[0][1:] else NEVER_MIND
+    if not command or waiting_for_claude or command.startswith(YOURS) or skills.exact(command):
+        return _run(command)
+    yours = words.rewrite(command)
+    answer = _run(yours or command)
+    if answer in NOT_FOUND:
+        sure, ask = words.guess(command)
+        if sure:
+            return _run(clean(sure))
+        if ask:
+            return did_you_mean(ask)
+    return answer
+
+
+def _run(command):
     # Gives back what BOB should say, or None if it is not a job he knows
     global waiting_for_claude, quiet
     if not command:

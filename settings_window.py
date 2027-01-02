@@ -14,6 +14,7 @@ import autostart
 import bob
 import ear
 import paths
+import phone
 import settings
 import skills
 import tasks
@@ -35,7 +36,7 @@ DOTS = {"loading": "#a9b9d3", "idle": "#a9c8fb", "listening": "#1f66ee", "talkin
 # What he says above his head, and the words under the button
 TALK = {"loading": "Waking up", "idle": "Ready", "listening": "Listening", "talking": "Talking", "off": "Stopped"}
 CLICK = {"loading": "", "idle": "Click to talk", "listening": "Click to stop", "talking": "Click to stop him", "off": ""}
-PAGES = ("Talk", "Tasks", "Lists", "Hearing", "Voice", "System")
+PAGES = ("Talk", "Tasks", "Lists", "Hearing", "Voice", "Phone", "System")
 ROUND = 20                                       # the corners of the big parts
 CHAT_SHOWN = 30                                  # the chat shows this many of the last commands
 LOOKS = {"auto": "Like Windows", "light": "Light", "dark": "Dark"}
@@ -56,7 +57,7 @@ def now(colour):
 
 
 # The icons are letters of a font that comes with Windows: 11 has the first file, 10 the second
-ICONS = {"Talk": "\ue8bd", "Tasks": "\ue9d5", "Lists": "\uea8f", "Hearing": "\ue720", "Voice": "\ue767", "System": "\ue713",
+ICONS = {"Talk": "\ue8bd", "Tasks": "\ue9d5", "Lists": "\uea8f", "Hearing": "\ue720", "Voice": "\ue767", "Phone": "\ue8ea", "System": "\ue713",
          "Send": "\ue724", "Quit": "\ue7e8", "Clear": "\ue74d", "Search": "\ue721"}
 
 
@@ -85,11 +86,6 @@ def disc(size, colour, thick=0):
     picture = Image.new("RGBA", (size, size), colour)
     picture.putalpha(big.resize((size, size), Image.LANCZOS))
     return picture
-
-
-def voice_is_fine(text):
-    # Empty is fine too: then he writes instead of talking
-    return not text or re.fullmatch(r"[0-9a-f]{32}", text)
 
 
 def switch_picture(on, dark):
@@ -156,7 +152,7 @@ class Settings:
         self.face = Image.open(paths.ASSETS / "bob_icon.png").convert("RGBA").resize((288, 288), Image.LANCZOS)
         self.checks, self.tabs, self.pages = {}, {}, {}
         self.builders = {"Talk": self.talk_page, "Tasks": self.all_tasks, "Lists": self.lists, "Hearing": self.hearing,
-                         "Voice": self.voice_page, "System": self.system, "Setup": self.setup_page}
+                         "Voice": self.voice_page, "Phone": self.phone_page, "System": self.system, "Setup": self.setup_page}
         self.sidebar(window).grid(row=0, column=0, rowspan=2, sticky="ns")
 
         self.foot = ctk.CTkFrame(window, fg_color=CARD, corner_radius=0, height=60)
@@ -271,9 +267,8 @@ class Settings:
     # ---- first start ----
 
     def setup_page(self, page):
-        self.heading(page, "Set up Bob", "Two things and he is ready. You can change them later under Hearing and Voice.")
+        self.heading(page, "Set up Bob", "One thing and he is ready. You can change it later under Hearing.")
         self.microphone_card(page)
-        self.voice_cards(page, " Without it he writes his answers instead of saying them.")
         self.section(page)
         self.startup = ctk.BooleanVar(value=bool(autostart.current()))
         self.toggle(self.card(page, "Open when Windows starts", "Also ends the wait Windows gives your startup apps."), self.startup)
@@ -284,11 +279,7 @@ class Settings:
         self.setup_message.pack(side="left", padx=16)
 
     def finish_setup(self):
-        voice = self.voice.get().strip().lower()
-        if not voice_is_fine(voice):
-            self.setup_message.configure(text="A voice ID is 32 letters and numbers. You can also leave it empty.")
-            return
-        new = dict(microphone=self.chosen_microphone(), fish_key=self.key.get().strip(), voice_id=voice, set_up=True)
+        new = dict(microphone=self.chosen_microphone(), set_up=True)
         self.app.values.update(new)
         try:
             settings.save(self.app.values)
@@ -632,24 +623,76 @@ class Settings:
         name = self.microphone.get()
         return "" if name == "Windows default" else name
 
-    def voice_cards(self, page, more=""):
-        self.section(page, "His voice, from Fish Audio")
-        self.key = ctk.StringVar(value=self.values["fish_key"])
-        self.entry(self.card(page, "Fish Audio API key", "Kept encrypted, only on this PC. Never share it." + more, True),
-                   self.key, 560, show="\u2022").pack(anchor="w")
-        self.voice = ctk.StringVar(value=self.values["voice_id"])
-        self.entry(self.card(page, "Voice ID", "The 32 letters and numbers from the voice's page on fish.audio.", True),
-                   self.voice, 560, show="\u2022").pack(anchor="w")
-
     def voice_page(self, page):
         self.heading(page, "Voice")
         room = self.card(page, "Volume")
         self.volume = ctk.IntVar(value=self.values["volume"])
         self.slider(room, self.volume, 0, 100, "%")
         self.push(room, "Test", self.test, quiet=True, width=64).pack(side="left", padx=(8, 0))
+        room = self.card(page, "Your voice lines", "Put all your sound files in this folder at once if they are named after their words, like \u201cYes sir.wav\u201d. With other names, sort them into the subfolders: Greetings, Done and so on.")
+        self.push(room, "Open folder", self.open_voice, width=110).pack()
+        self.lines = ctk.CTkLabel(room, text="", font=font(12), text_color=SOFT)
+        self.lines.pack(pady=(4, 0))
+        self.counted = 0.0
         self.switch(page, "greeting", "Greet me when he starts")
         self.switch(page, "whisper", "Whisper mode", "No voice and no beeps. He does everything and writes his answers. Or say \u201cBob, whisper mode\u201d.")
-        self.voice_cards(page)
+
+    def open_voice(self):
+        try:
+            bob.make_voice_folders()
+            os.startfile(bob.VOICE[0])
+        except OSError as error:
+            self.lines.configure(text=f"Could not open it:\n{str(error)[:60]}")
+
+    def count_lines(self):
+        files = bob.voice_files()
+        ready = sum(bob._voice_path(line, files).exists() for line in bob.jobs.ALL_REPLIES)
+        self.lines.configure(text=f"{ready} of {len(bob.jobs.ALL_REPLIES)} ready")
+
+    def phone_page(self, page):
+        self.heading(page, "Phone", "Talk to Bob from your phone, on your home Wi-Fi. He can stay closed: Smooth wakes him.")
+        room = self.card(page, "Add a phone", "Shows a code. Type it into the Bob app on that phone.")
+        self.push(room, "Show a code", self.new_phone, width=120).pack()
+        self.phone_room = ctk.CTkFrame(page, fg_color="transparent")
+        self.phone_room.pack(fill="x")
+        self.looked = 0.0
+        self.draw_phones()
+
+    def new_phone(self):
+        try:
+            code = phone.add()
+        except OSError as error:
+            print("Could not save the code:", error)
+            code = "Could not save it"
+        self.hide_from_streams(True)
+        self.draw_phones(code)
+        self.window.after(phone.CODE_LASTS * 1000, lambda: self.window.winfo_exists() and self.code == code and self.draw_phones())
+
+    def hide_from_streams(self, on):
+        # While a code is shown, screenshots and streams (Discord, OBS) do not see this window
+        if paths.WINDOWS:
+            import ctypes
+            ctypes.windll.user32.SetWindowDisplayAffinity(ctypes.windll.user32.GetParent(self.window.winfo_id()), 0x11 if on else 0)
+
+    def draw_phones(self, code=""):
+        for old in self.phone_room.winfo_children():
+            old.destroy()
+        self.boxes.pop(self.phone_room, None)
+        self.code = code
+        if not code:
+            self.hide_from_streams(False)
+        if code:
+            room = self.card(self.phone_room, "Your code", f"For one phone, for ten minutes. Streams cannot see it. If the app does not find this PC, its address is {phone.address() or 'unknown'}.", below=True)
+            ctk.CTkLabel(room, text=code, font=font(28, "bold"), text_color=BLUE).pack(anchor="w")
+
+        def drop(key):
+            phone.remove(key)
+            self.draw_phones()
+        phones = self.shown_phones = phone.phones()
+        for key, name in phones:
+            self.push(self.card(self.phone_room, name, "Can give Bob commands."), "Remove", lambda k=key: drop(k), quiet=True, width=80).pack()
+        if not phones:
+            ctk.CTkLabel(self.phone_room, text="No phone yet, so nothing on your network can reach him.", font=font(13), text_color=SOFT).pack(anchor="w", padx=32, pady=10)
 
     def system(self, page):
         self.heading(page, "System")
@@ -718,12 +761,7 @@ class Settings:
         # Only the pages that were opened can have changed
         new = {key: box.get() for key, box in self.checks.items()}
         if "Voice" in self.pages:
-            voice = self.voice.get().strip().lower()
-            if not voice_is_fine(voice):
-                self.show("Voice")
-                self.message.configure(text="A voice ID is 32 letters and numbers. You can also leave it empty.")
-                return
-            new.update(volume=self.volume.get(), voice_id=voice, fish_key=self.key.get().strip())
+            new.update(volume=self.volume.get())
         if "Hearing" in self.pages:
             new.update(wait=self.wait.get(), rest=RESTS[self.rest.get()], microphone=self.chosen_microphone())
         if "System" in self.pages:
@@ -767,6 +805,13 @@ class Settings:
             self.meter.set(bob.level)
         elif self.on == "Lists":
             self.draw_lists()
+        elif self.on == "Voice" and time.time() - self.counted > 2:
+            self.counted = time.time()
+            self.count_lines()
+        elif self.on == "Phone" and time.time() - self.looked > 1:
+            self.looked = time.time()
+            if phone.phones() != self.shown_phones:  # the phone has used the code
+                self.draw_phones()
         elif self.on == "System" and time.time() - self.weighed > 3:
             self.weighed = time.time()
             self.weight.configure(text=weigh())

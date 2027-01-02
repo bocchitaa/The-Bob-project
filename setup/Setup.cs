@@ -12,10 +12,8 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -28,7 +26,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 
 [assembly: TargetFramework(".NETFramework,Version=v4.7.2")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
 [assembly: AssemblyCopyright("(C) 2026 bocchita. GPL-3.0")]
 #if BOB
 [assembly: AssemblyTitle("Bob")]
@@ -203,7 +201,7 @@ class Work
     void BringAlong(string from, string to)
     {
         string[] files = { "tasks.json", "notes.txt", "history.json", "greeted.txt" };
-        string[] folders = { "models", "voice_replies", "player_profile", "player_profile_edge" };
+        string[] folders = { "models", "voice", "player_profile", "player_profile_edge" };
         var all = files.Select(f => Path.Combine(from, f)).Where(File.Exists).ToList();
         foreach (string d in folders.Select(d => Path.Combine(from, d)).Where(Directory.Exists))
             all.AddRange(Directory.EnumerateFiles(d, "*", SearchOption.AllDirectories));
@@ -214,7 +212,21 @@ class Work
             string there = Path.Combine(to, all[n].Substring(from.Length).TrimStart('\\'));
             Directory.CreateDirectory(Path.GetDirectoryName(there));
             File.Copy(all[n], there, true);
-            Tell(60 + 34 * n / all.Count, "Bringing your settings and voices");
+            Tell(60 + 34 * n / all.Count, "Bringing your settings");
+        }
+    }
+
+    /// Your own voice lines: a folder "voice" next to this setup goes along with him.
+    void BringVoice()
+    {
+        string from = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "voice"), to = Path.Combine(folder, "voice");
+        if (!Directory.Exists(from) || Place.Inside(from, to)) return;
+        string[] sounds = { ".wav", ".mp3", ".flac" };
+        foreach (string f in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories).Where(f => sounds.Contains(Path.GetExtension(f).ToLower())))
+        {
+            string there = Path.Combine(to, f.Substring(from.Length).TrimStart('\\'));
+            Directory.CreateDirectory(Path.GetDirectoryName(there));
+            File.Copy(f, there, true);
         }
     }
 
@@ -237,6 +249,8 @@ class Work
         string data = Path.Combine(folder, "data"), earlier = EarlierData();
         try { if (earlier != null && !File.Exists(Path.Combine(data, "settings.json"))) BringAlong(earlier, data); }
         catch (Stopped) { Directory.CreateDirectory(data); Delete(made.Concat(Directory.EnumerateFiles(data, "*", SearchOption.AllDirectories)).Concat(new[] { list }), folder); throw; }
+        Tell(94, "Bringing your voice lines");
+        BringVoice();
         Tell(95, "Adding him to Start");
         Shortcut(Path.Combine(Place.Menu, "Bob.lnk"), Exe, "Bob, the voice assistant");
         string onDesktop = Path.Combine(Place.Desktop, "BOB.lnk");
@@ -247,7 +261,7 @@ class Work
         using (var k = Place.Key(Entry))
         {
             k.SetValue("DisplayName", "Bob");
-            k.SetValue("DisplayVersion", "1.0");
+            k.SetValue("DisplayVersion", "2.0");
             k.SetValue("Publisher", "bocchita");
             k.SetValue("DisplayIcon", Exe);
             k.SetValue("InstallLocation", folder);
@@ -259,34 +273,6 @@ class Work
         Tell(100, "");
     }
     public void Start() { Process.Start(new ProcessStartInfo(Exe) { WorkingDirectory = folder }); }
-
-    // The Fish Audio key and the voice, kept as Bob keeps them: the key is locked to this Windows account (secret.py).
-    string Settings { get { return Path.Combine(folder, "data", "settings.json"); } }
-    Dictionary<string, object> Values()
-    {
-        try { return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Settings)) ?? new Dictionary<string, object>(); }
-        catch (IOException) { return new Dictionary<string, object>(); }
-        catch (ArgumentException) { return new Dictionary<string, object>(); }
-    }
-    static bool Has(Dictionary<string, object> v, string name) { return v.ContainsKey(name) && !string.IsNullOrEmpty(v[name] as string); }
-    public bool NeedsKeys() { var v = Values(); return !Has(v, "fish_key") && !Shared() || !Has(v, "voice_id"); }
-    /// Bob also takes the key of Long Voice (settings.py). Only whether there is one matters here.
-    static bool Shared()
-    {
-        try { return Has(new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(Place.Local, "LongVoice", "settings.json"))), "key"); }
-        catch (Exception) { return false; }
-    }
-    public void KeepKeys(string key, string voice)
-    {
-        var v = Values();
-        if (v.Count == 0) v["set_up"] = false; // a new Bob: his window shows the rest at the first start
-        if (key != "") v["fish_key"] = "encrypted:" + Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser));
-        if (voice != "") v["voice_id"] = voice;
-        Directory.CreateDirectory(Path.GetDirectoryName(Settings));
-        string temp = Settings + ".new";
-        File.WriteAllText(temp, new JavaScriptSerializer().Serialize(v));
-        if (File.Exists(Settings)) File.Replace(temp, Settings, null); else File.Move(temp, Settings);
-    }
 
     /// Everything Install made. His data only if you say so, and only what Bob himself keeps there.
     public void Remove(bool keepData)
@@ -311,10 +297,12 @@ class Work
         {
             string[] files = { "settings.json", "settings.tmp", "bob.log", "last_recording.wav", "tasks.json", "tasks.tmp", "lens.html", "apps.json",
                                "notes.txt", "prayer.html", "history.json", "greeted.txt" };
-            string[] folders = { "models", "voice_replies", "player_profile", "player_profile_edge" };
+            string[] folders = { "models", "voice", "voice_replies", "player_profile", "player_profile_edge" };
             foreach (string d in folders.Select(d => Path.Combine(data, d)).Where(Directory.Exists)) Directory.Delete(d, true);
             Delete(files.Select(f => Path.Combine(data, f)), data);
         }
+        string voice = Path.Combine(folder, "voice"); // your sound files stay, his notes go
+        if (Directory.Exists(voice)) Delete(Directory.EnumerateFiles(voice, "What goes here.txt", SearchOption.AllDirectories).ToList(), folder);
         Tell(70, "Cleaning his kitchen");
         Delete(File.ReadAllLines(list).Select(f => Path.Combine(folder, f)).Concat(new[] { list }), folder);
         if (Directory.Exists(data) && !Directory.EnumerateFileSystemEntries(data).Any()) Directory.Delete(data);
@@ -457,20 +445,6 @@ class Page : Window
         On("Cancel", delegate { work.Stop = true; Get<Button>("Cancel").IsEnabled = false; });
         On("X", Leave); On("Close", Leave); On("Bye", Leave);
         On("Start", Open);
-#if BOB && !BYE
-        On("Fish", delegate { Process.Start("https://fish.audio"); }); On("Voices", delegate { Process.Start("https://fish.audio/discovery"); });
-        On("Later", delegate { Show("done"); });
-        On("Save", delegate
-        {
-            string key = Get<PasswordBox>("Key").Password.Trim(), voice = Get<TextBox>("Voice").Text.Trim();
-            // The address of the voice's page is fine too
-            var id = System.Text.RegularExpressions.Regex.Match(voice, "[0-9a-fA-F]{32}");
-            if (key == "" || !id.Success) { Get<TextBlock>("Odd").Text = key == "" ? "The API key is still missing." : "A voice ID has 32 letters and numbers. It is in the address of the voice's page."; return; }
-            try { work.KeepKeys(key, id.Value); } catch (Exception e) { Get<TextBlock>("Odd").Text = e.Message; return; }
-            Get<PasswordBox>("Key").Clear();
-            Show("done");
-        });
-#endif
         if (Get<TextBlock>("Path") != null)
         {
             Get<TextBlock>("Path").Text = folder;
@@ -512,7 +486,7 @@ class Page : Window
     {
         state = s;
         Visit(root);
-        double all = s == "done" || s == "keys" ? 100 : 0;
+        double all = s == "done" ? 100 : 0;
         if (s != "work") { shown = all; Draw(); }
         Move();
     }
@@ -574,11 +548,7 @@ class Page : Window
         Draw();
         if (shown < 100) return;
         timer.Stop();
-#if BOB && !BYE
-        Show(work.NeedsKeys() ? "keys" : "done");
-#else
         Show("done");
-#endif
     }
 
 #if BOB
@@ -589,7 +559,7 @@ class Page : Window
 #if BYE
         Write(state == "ready" ? "BOB" : state == "work" ? (int)shown + "%" : state == "done" ? "Bye" : "Sorry,\nsir");
 #else
-        Write(state == "ready" ? "BOB" : state == "work" ? (int)shown + "%" : state == "keys" ? "My voice,\nplease" : state == "done" ? "Ready,\nsir" : "Sorry,\nsir");
+        Write(state == "ready" ? "BOB" : state == "work" ? (int)shown + "%" : state == "done" ? "Ready,\nsir" : "Sorry,\nsir");
 #endif
     }
     /// On his sign. New words flip in, a number only counts.

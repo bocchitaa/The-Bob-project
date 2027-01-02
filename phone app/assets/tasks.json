@@ -1,0 +1,1048 @@
+{
+"Folders and files": [
+[
+"Open downloads",
+"Your downloads folder"
+],
+[
+"Open documents",
+"Your documents folder"
+],
+[
+"Open pictures",
+"Your pictures folder"
+],
+[
+"Open the desktop folder",
+"Your desktop, as a folder"
+],
+[
+"Open the music folder",
+"Your music folder"
+],
+[
+"Open videos",
+"Your videos folder"
+],
+[
+"Open my home folder",
+"The folder with your name"
+],
+[
+"Open this PC",
+"All drives"
+],
+[
+"Open drive D",
+"Any drive, by its letter"
+],
+[
+"Open the recycle bin",
+"What you deleted"
+],
+[
+"Open the screenshots folder",
+"The ones Bob took"
+],
+[
+"Go up",
+"One folder up"
+],
+[
+"Go into thesis",
+"A folder inside this one"
+],
+[
+"Open the folder thesis",
+"Any folder, searched by name"
+],
+[
+"Open the file report",
+"Any file, searched by name. Programs are only shown"
+],
+[
+"Open my last download",
+"The newest file in Downloads"
+],
+[
+"Find files called budget",
+"Shows every match in Explorer"
+],
+[
+"What's in this folder",
+"Counts and names the newest"
+],
+[
+"What's in my downloads",
+"The same for a folder by name"
+],
+[
+"How big is this folder",
+"Adds up all files in it"
+],
+[
+"Create a folder called notes",
+"In the folder you are in, or on the desktop"
+],
+[
+"Copy the folder path",
+"To paste it somewhere"
+]
+],
+"Apps": [
+[
+"Open Notepad",
+"Plain text"
+],
+[
+"Open Paint",
+"Draw"
+],
+[
+"Open Task Manager",
+"What is running"
+],
+[
+"Open File Explorer",
+"Your files"
+],
+[
+"Open Command Prompt",
+"Black window for commands"
+],
+[
+"Open PowerShell",
+"Blue window for commands"
+],
+[
+"Open Terminal",
+"Windows Terminal"
+],
+[
+"Open Control Panel",
+"The old settings"
+],
+[
+"Open Camera",
+"Your webcam"
+],
+[
+"Open Clock",
+"Alarms and timers of Windows"
+],
+[
+"Open Store",
+"Microsoft Store"
+],
+[
+"Open Snipping Tool",
+"Cut out a part of the screen"
+],
+[
+"Open Device Manager",
+"Drivers and devices"
+],
+[
+"Open Resource Monitor",
+"What uses the PC, in detail"
+],
+[
+"Open System Information",
+"All about this PC"
+],
+[
+"Open Disk Cleanup",
+"Windows' own cleaner"
+],
+[
+"Open Magnifier",
+"Makes the screen bigger"
+],
+[
+"Open On-screen Keyboard",
+"Type with the mouse"
+],
+[
+"Open Character Map",
+"Special letters"
+],
+[
+"Run Spotify",
+"Any app in your Start menu: Steam, Word, VS Code, Chrome..."
+],
+[
+"Switch to Chrome",
+"Brings an open window to the front"
+],
+[
+"Close Notepad",
+"Asks any app to close. It still asks you to save"
+],
+[
+"What is open",
+"Names the open windows"
+],
+[
+"How many apps do I have",
+"Counts your Start menu"
+],
+[
+"Open the game",
+"The one you chose under System"
+],
+[
+"Close the game",
+"Asks it to close"
+]
+],
+"Windows settings": [
+[
+"Open Wi-Fi settings",
+"In Windows"
+],
+[
+"Open Bluetooth settings",
+"In Windows"
+],
+[
+"Open display settings",
+"In Windows"
+],
+[
+"Open sound settings",
+"In Windows"
+],
+[
+"Open night light settings",
+"In Windows"
+],
+[
+"Open battery settings",
+"In Windows"
+],
+[
+"Open update settings",
+"In Windows"
+],
+[
+"Open storage settings",
+"In Windows"
+],
+[
+"Open apps settings",
+"In Windows"
+],
+[
+"Open startup apps settings",
+"In Windows"
+],
+[
+"Open default apps settings",
+"In Windows"
+],
+[
+"Open personalisation settings",
+"In Windows"
+],
+[
+"Open wallpaper settings",
+"In Windows"
+],
+[
+"Open mouse settings",
+"In Windows"
+],
+[
+"Open keyboard settings",
+"In Windows"
+],
+[
+"Open notification settings",
+"In Windows"
+],
+[
+"Open date and time settings",
+"In Windows"
+],
+[
+"Open language settings",
+"In Windows"
+],
+[
+"Open printer settings",
+"In Windows"
+],
+[
+"Open VPN settings",
+"In Windows"
+],
+[
+"Open privacy settings",
+"In Windows"
+],
+[
+"Open microphone settings",
+"In Windows"
+],
+[
+"Open about settings",
+"In Windows"
+],
+[
+"Turn on dark mode",
+"Windows and apps go dark"
+],
+[
+"Turn on light mode",
+"And back"
+]
+],
+"Windows on the screen": [
+[
+"Minimise this",
+"The window you are using"
+],
+[
+"Maximise this",
+"Fills the screen"
+],
+[
+"Restore this",
+"Back to its own size"
+],
+[
+"Snap left",
+"Half the screen: left, right, top, bottom, or a corner like top left"
+],
+[
+"Center this",
+"In the middle of the screen"
+],
+[
+"Close this window",
+"It still asks you to save"
+],
+[
+"Show the desktop",
+"Minimises everything"
+],
+[
+"Bring everything back",
+"Undoes that"
+],
+[
+"Switch window",
+"The one you used before"
+],
+[
+"Tile my windows",
+"The last two side by side"
+],
+[
+"Keep this on top",
+"Above all other windows"
+],
+[
+"Stop keeping it on top",
+"An ordinary window again"
+]
+],
+"Browser and pages": [
+[
+"New tab",
+"In the browser in front"
+],
+[
+"Close this tab",
+"Only the tab you see"
+],
+[
+"Bring the tab back",
+"The one you just closed"
+],
+[
+"Next tab",
+"One to the right"
+],
+[
+"Previous tab",
+"One to the left"
+],
+[
+"Refresh the page",
+"Loads it again"
+],
+[
+"Go back",
+"The page before"
+],
+[
+"Go forward",
+"And the next one"
+],
+[
+"Zoom in",
+"Bigger"
+],
+[
+"Zoom out",
+"Smaller"
+],
+[
+"Reset the zoom",
+"Normal size"
+],
+[
+"Go to the top",
+"Of the page"
+],
+[
+"Go to the bottom",
+"Of the page"
+],
+[
+"Full screen",
+"On and off"
+],
+[
+"Bookmark this",
+"Saves the page"
+],
+[
+"Show my history",
+"Pages you visited"
+],
+[
+"Go to the address bar",
+"Then type"
+],
+[
+"Scroll down",
+"Or up. Add “a lot” for more"
+],
+[
+"Find chapter two on this page",
+"Ctrl+F with your words"
+]
+],
+"Keyboard and clipboard": [
+[
+"Copy that",
+"What you selected"
+],
+[
+"Paste",
+"What you copied"
+],
+[
+"Cut that",
+"Copies and removes"
+],
+[
+"Undo",
+"One step back"
+],
+[
+"Redo",
+"One step forward"
+],
+[
+"Select everything",
+"Ctrl+A"
+],
+[
+"Save this",
+"Ctrl+S"
+],
+[
+"Print this",
+"Opens the print window"
+],
+[
+"Press enter",
+"One key"
+],
+[
+"Press escape",
+"One key"
+],
+[
+"Press space",
+"One key"
+],
+[
+"Press tab",
+"One key"
+],
+[
+"Delete the last word",
+"Ctrl+Backspace"
+],
+[
+"Type good morning",
+"Writes your words where the cursor is"
+],
+[
+"Read the clipboard",
+"Says what you copied"
+],
+[
+"Clear the clipboard",
+"Nothing left to paste"
+]
+],
+"Sound and screen": [
+[
+"Next song",
+"In whatever is playing"
+],
+[
+"Previous song",
+"One back"
+],
+[
+"Mute the sound",
+"The whole PC"
+],
+[
+"Unmute the sound",
+"And back"
+],
+[
+"How loud is it",
+"Says the volume"
+],
+[
+"Brightness 60",
+"Laptop screens only"
+],
+[
+"Make the screen darker",
+"Or brighter"
+],
+[
+"Turn off the screen",
+"Move the mouse to wake it"
+],
+[
+"Volume 40",
+"Also “volume up” and “volume down”"
+],
+[
+"Browser volume 30",
+"Only the browser"
+],
+[
+"Take a screenshot",
+"Saved in Pictures, BOB"
+],
+[
+"Open the screenshot",
+"The last one"
+],
+[
+"Search my screen",
+"Sends a picture of the screen to Google Lens"
+],
+[
+"Search my last screenshot",
+"The same with the last one"
+]
+],
+"This PC": [
+[
+"How much battery is left",
+"And if it is charging"
+],
+[
+"How busy is the processor",
+"Measures for half a second"
+],
+[
+"How much memory is in use",
+"Of the whole PC"
+],
+[
+"What uses the most memory",
+"The three biggest programs"
+],
+[
+"How much memory do you use",
+"Bob himself"
+],
+[
+"How much space is left",
+"On every drive"
+],
+[
+"How long has the PC been on",
+"Since the last start"
+],
+[
+"What's my IP address",
+"In your own network"
+],
+[
+"Is the internet working",
+"Tries one address"
+],
+[
+"Which Wi-Fi is this",
+"Its name"
+],
+[
+"What's this PC called",
+"Its name in the network"
+],
+[
+"Which Windows is this",
+"Version and build"
+],
+[
+"How big is my screen",
+"In pixels"
+]
+],
+"Lock and power": [
+[
+"Lock the PC",
+"Your password opens it again"
+],
+[
+"Put the PC to sleep",
+"After three seconds"
+],
+[
+"Shut down the PC",
+"In one minute, so you can still cancel it"
+],
+[
+"Restart the PC",
+"In one minute, so you can still cancel it"
+],
+[
+"Cancel shutdown",
+"Also stops a restart"
+]
+],
+"Time and dates": [
+[
+"What time is it",
+"Now"
+],
+[
+"What's the date",
+"Today"
+],
+[
+"How many days until 25 December",
+"Also until Christmas or New Year"
+],
+[
+"What day is 14 February",
+"The day of the week"
+],
+[
+"Which week is this",
+"The number of the week"
+],
+[
+"Start the stopwatch",
+"Counts up"
+],
+[
+"Stop the stopwatch",
+"Says the time"
+],
+[
+"How long is the stopwatch running",
+"Without stopping it"
+]
+],
+"Numbers and fun": [
+[
+"Flip a coin",
+"Heads or tails"
+],
+[
+"Roll a dice",
+"Or two dice"
+],
+[
+"Pick a number between 1 and 100",
+"Any two numbers"
+],
+[
+"Choose between tea or coffee",
+"Bob decides"
+],
+[
+"Spell necessary",
+"Letter by letter"
+],
+[
+"What is 5 miles in kilometers",
+"Length, weight, volume, time"
+],
+[
+"What is 100 degrees Fahrenheit in Celsius",
+"And the other way"
+],
+[
+"Tell me a joke",
+"He knows a few"
+],
+[
+"Say good evening everyone",
+"He repeats your words"
+],
+[
+"What can you do",
+"Opens this list"
+],
+[
+"What is 25 times 4",
+"Sums"
+],
+[
+"What is 15 percent of 80",
+"Percent"
+],
+[
+"Square root of 144",
+"Roots"
+]
+],
+"Notes": [
+[
+"Note that the exam is on Monday",
+"Kept in a text file on this PC"
+],
+[
+"Read my notes",
+"The last five"
+],
+[
+"Open my notes",
+"The file itself"
+],
+[
+"Delete my last note",
+"Only the last one"
+]
+],
+"Look something up": [
+[
+"Wikipedia black holes",
+"Opens the article"
+],
+[
+"Directions to the airport",
+"Google Maps"
+],
+[
+"Translate good night",
+"Google Translate"
+],
+[
+"Show me pictures of cats",
+"Google Images"
+],
+[
+"News about football",
+"Google News"
+],
+[
+"Weather in Dhaka",
+"Any place"
+],
+[
+"What does ambitious mean",
+"Its meaning"
+],
+[
+"Search GitHub for snake game",
+"Projects"
+],
+[
+"Search Amazon for headphones",
+"Shop"
+],
+[
+"Search YouTube for guitar lessons",
+"Only the results; “play” starts one"
+],
+[
+"How's the weather",
+"Where you are"
+],
+[
+"Search for black holes",
+"Google"
+],
+[
+"Get Claude here",
+"Copies your question and opens Claude"
+],
+[
+"Open YouTube",
+"And Gmail, GitHub, Netflix, WhatsApp, Reddit and more"
+],
+[
+"Close YouTube",
+"Closes that tab"
+]
+],
+"বাংলা": [
+[
+"Bob পিসি অফ করো",
+"Shuts the PC down in one minute"
+],
+[
+"Bob পিসি অফ ক্যান্সেল",
+"Stops that"
+],
+[
+"Bob পিসি রিস্টার্ট",
+"Restarts in one minute"
+],
+[
+"Bob পিসি লক",
+"Locks the PC"
+],
+[
+"Bob সাউন্ড বাড়াও",
+"Louder"
+],
+[
+"Bob সাউন্ড কমাও",
+"Quieter"
+],
+[
+"Bob সাউন্ড বন্ধ",
+"Mutes the PC"
+],
+[
+"Bob সাউন্ড নাই",
+"Brings the sound back, also of the browser"
+],
+[
+"Bob ইউটিউব",
+"YouTube, full screen"
+],
+[
+"Bob ইউটিউব কাটো",
+"Closes YouTube"
+],
+[
+"Bob যমুনা টিভি",
+"Jamuna TV on YouTube"
+],
+[
+"Bob সময় টিভি",
+"Somoy TV on YouTube"
+],
+[
+"Bob একাত্তর টিভি",
+"Ekattor TV on YouTube"
+],
+[
+"Bob ইন্ডিপেন্ডেন্ট টিভি",
+"Independent TV on YouTube"
+],
+[
+"Bob চ্যানেল টোয়েন্টিফোর",
+"Channel 24 on YouTube"
+],
+[
+"Bob এটা কাটো",
+"Closes the tab"
+],
+[
+"Bob পাই না কিছু",
+"Loads the page again"
+],
+[
+"Bob কয়টা বাজে",
+"He tells you the time"
+],
+[
+"Bob নামাজ কয়টায়",
+"Today's prayer times for Dhaka"
+],
+[
+"Bob গান থামাও",
+"Pause"
+],
+[
+"Bob স্ক্রিনশট নাও",
+"Saved in Pictures, BOB"
+],
+[
+"Bob ডেস্কটপ দেখাও",
+"Minimises everything"
+],
+[
+"Bob চুপ",
+"He is quiet at once"
+],
+[
+"Bob কথা বলো",
+"He talks again"
+],
+[
+"Bob গান চালাও",
+"Bangla songs on YouTube"
+],
+[
+"Bob আবার চালাও",
+"Goes on after a pause"
+],
+[
+"Bob ফেসবুক খোলো",
+"Facebook"
+],
+[
+"Bob গুগল খোলো",
+"Google"
+],
+[
+"Bob ডাউনলোড খোলো",
+"Your downloads folder"
+],
+[
+"Bob ক্যালকুলেটর খোলো",
+"The calculator"
+],
+[
+"Bob আজকে আবহাওয়া কেমন",
+"The weather"
+],
+[
+"Bob আজকে কত তারিখ",
+"Today's date"
+],
+[
+"Bob চার্জ কত আছে",
+"The battery"
+],
+[
+"Bob এটা ছোট করো",
+"Minimises the window"
+],
+[
+"Bob এটা বড় করো",
+"Maximises the window"
+],
+[
+"Bob গুড নাইট",
+"Bob closes"
+],
+[
+"Bob সাউন্ড ৮০",
+"Any volume in tens, 0 to 100, also 25 and 75"
+]
+],
+"Music and video": [
+[
+"Play …",
+"Any song or video: the first one on YouTube, in the size you chose under System"
+],
+[
+"Play … in a window",
+"Or “full screen”, or “in the corner”"
+],
+[
+"Play … in picture in picture top left",
+"Small, in that corner, above everything"
+],
+[
+"Move the video to the bottom left",
+"Any corner"
+],
+[
+"Picture in picture off",
+"An ordinary window again"
+],
+[
+"Pause the music",
+"And “resume”"
+],
+[
+"Stop the music",
+"Closes Bob's player"
+]
+],
+"Lists and reminders": [
+[
+"Add milk to my list",
+"Your to-do list"
+],
+[
+"What's on my list",
+"Reads it"
+],
+[
+"Cross off milk",
+"Done with it"
+],
+[
+"Clear my list",
+"Empty again"
+],
+[
+"Set a timer for 10 minutes",
+"He says when it's over"
+],
+[
+"Remind me at 5 30 pm to call home",
+"At a time"
+],
+[
+"Remind me to stretch in 20 minutes",
+"Or after a while"
+],
+[
+"What are my reminders",
+"What is waiting"
+],
+[
+"Cancel my reminders",
+"All of them"
+]
+],
+"Bob himself": [
+[
+"Whisper mode",
+"No voice and no beeps: he does everything and only writes"
+],
+[
+"Whisper mode off",
+"He talks again"
+],
+[
+"Quit Bob",
+"Bob closes completely. Or press Ctrl + Alt + B"
+],
+[
+"Good night",
+"The same, before bed"
+],
+[
+"Prayer times",
+"Today's prayer times for Dhaka"
+],
+[
+"Shut up",
+"Works on, without talking"
+],
+[
+"Talk again",
+"And back"
+],
+[
+"Open YouTube and then take a screenshot",
+"Several jobs in one sentence"
+]
+]
+}

@@ -1,7 +1,7 @@
 numpy
 sounddevice
+miniaudio
 sherpa-onnx==2.0.4
-ormsgpack
 psutil
 pynput
 pycaw
