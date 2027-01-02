@@ -15,6 +15,7 @@ import bob
 import ear
 import paths
 import phone
+import prayer
 import settings
 import skills
 import tasks
@@ -41,7 +42,8 @@ ROUND = 20                                       # the corners of the big parts
 CHAT_SHOWN = 30                                  # the chat shows this many of the last commands
 LOOKS = {"auto": "Like Windows", "light": "Light", "dark": "Dark"}
 RESTS = {"Right away (least memory)": 5, "After 30 seconds": 30, "After 5 minutes": 300, "After an hour (fastest)": 3600}
-BROWSERS = {"brave": "Brave", "edge": "Microsoft Edge"}
+BROWSERS = {"windows": "The one Windows uses", "brave": "Brave", "edge": "Microsoft Edge"}
+NO_CITY = "Choose a city"
 VIDEOS = {"full": "Big (maximised)", "window": "In a smaller window", "corner": "Small, in a corner"}
 SAVED = ("Hearing", "Voice", "System")   # the pages with a Save button
 
@@ -319,7 +321,8 @@ class Settings:
         self.command_bar(chat).pack(side="bottom", fill="x", padx=16, pady=(8, 16))
         chips = ctk.CTkFrame(chat, fg_color="transparent")
         chips.pack(side="bottom", fill="x", padx=16)
-        for text, command in (("YouTube", "open youtube"), ("Play lofi", "play lofi"), ("Screenshot", "take a screenshot"), ("Prayer times", "prayer times")):
+        for text, command in (("YouTube", "open youtube"), ("Play lofi", "play lofi"), ("Screenshot", "take a screenshot"),
+                              ("Prayer times", "prayer times") if prayer.city(self.values["city"]) else ("Weather", "how's the weather")):
             self.chip(chips, text, command).pack(side="left", padx=(0, 6))
         self.past = ctk.CTkScrollableFrame(chat, fg_color="transparent", corner_radius=0,
                                            scrollbar_button_color=LINE, scrollbar_button_hover_color=LIGHT)
@@ -718,11 +721,13 @@ class Settings:
         self.switch(page, "popup", "Come up when I call him", "When you say only \u201cBob\u201d or \u201cBob, come up\u201d. Other commands run without him.")
         self.switch(page, "button", "Show Bob's round button", "Only comes out when he is not on the bar of Smooth Bocchita Edition.")
         self.section(page, "Browser, videos and game")
-        self.browser = ctk.StringVar(value=BROWSERS.get(self.values["main_browser"], BROWSERS["brave"]))
-        self.menu(self.card(page, "Browser", "For the English commands. The Bangla ones always open in Edge."), self.browser, list(BROWSERS.values()), 180)
+        self.browser = ctk.StringVar(value=BROWSERS.get(self.values["main_browser"], BROWSERS["windows"]))
+        self.menu(self.card(page, "Browser", "For the English commands. The Bangla ones always open in Edge."), self.browser, list(BROWSERS.values()), 210)
         self.video = ctk.StringVar(value=VIDEOS.get(self.values["video"], VIDEOS["full"]))
         self.menu(self.card(page, "Videos open", "Over a game he always takes the small corner. Or say \u201cplay ... in a window\u201d."),
                   self.video, list(VIDEOS.values()), 180)
+        self.city = ctk.StringVar(value=prayer.city(self.values["city"]) or NO_CITY)
+        self.menu(self.card(page, "Your city", "For the prayer times."), self.city, list(prayer.CITIES), 180)
         room = self.card(page, "Your game", 'For "Open the game" and "Close the game".', True)
         self.game = ctk.StringVar(value=self.values["game"])
         self.entry(room, self.game, 440).pack(side="left")
@@ -781,6 +786,7 @@ class Settings:
             new.update(wait=self.wait.get(), rest=RESTS[self.rest.get()], microphone=self.chosen_microphone())
         if "System" in self.pages:
             new.update(game=self.game.get().strip(), look=next(k for k, v in LOOKS.items() if v == self.look.get()),
+                       city="" if self.city.get() == NO_CITY else self.city.get(),
                        main_browser=next(k for k, v in BROWSERS.items() if v == self.browser.get()),
                        video=next(k for k, v in VIDEOS.items() if v == self.video.get()))
         self.app.values.update(new)

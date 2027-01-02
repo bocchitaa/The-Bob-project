@@ -1,5 +1,12 @@
 # What's new
 
+## v2.2 (3 January 2027)
+- Web pages open in the browser Windows uses.
+- Prayer times for your city: choose it under System.
+- The task list has examples that fit everyone.
+- "Ask Claude" is the new name of "Get Claude here". Both work.
+- The phone app tells you when Google isn't allowed to use the microphone, and opens the right settings.
+
 ## v2.1 (2 January 2027)
 - The phone app connects by scanning a QR code. Copy and Paste works too, nobody has to type the code.
 

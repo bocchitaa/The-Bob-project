@@ -33,7 +33,7 @@ COMMANDS = [Command("Bob" + row[0].removeprefix("বব"), *row[1:]) for row in 
     ("বব এটা কাটো", "Closes the tab", "close this tab", ("এইটা কাটো", "এটা বন্ধ করো", "ট্যাব কাটো")),
     ("বব পাই না কিছু", "Loads the page again", "refresh the page", ("কিছু পাই না", "রিফ্রেশ করো", "রিফ্রেশ দাও")),
     ("বব কয়টা বাজে", "He tells you the time", "what time is it", ("কটা বাজে", "কইটা বাজে", "কষ্টা বাজে", "সময় কত", "এখন কয়টা বাজে")),
-    ("বব নামাজ কয়টায়", "Today's prayer times for Dhaka", "prayer times", ("নামাজ কইটায়", "নামাজ কর্তা", "নামাজের সময়", "নামাজ কখন", "আজান কয়টায়")),
+    ("বব নামাজ কয়টায়", "Today's prayer times, for your city", "prayer times", ("নামাজ কইটায়", "নামাজ কর্তা", "নামাজের সময়", "নামাজ কখন", "আজান কয়টায়")),
     ("বব গান থামাও", "Pause", "pause the music", ("গান বন্ধ করো", "ভিডিও থামাও")),
     ("বব স্ক্রিনশট নাও", "Saved in Pictures, BOB", "take a screenshot", ("স্ক্রিনশট", "স্ক্রিনশট দাও")),
     ("বব ডেস্কটপ দেখাও", "Minimises everything", "show the desktop", ("ডেস্কটপ",)),

@@ -542,11 +542,35 @@ public class MainActivity extends Activity {
             .putExtra(RecognizerIntent.EXTRA_PROMPT, "What should Bob do?");
         String language = kept.getString("speech", "en-US");
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);
+        if (deaf(i)) return;
         try {
             startActivityForResult(i, SPEECH);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, "This phone has no speech recognition. Use the microphone of your keyboard.", Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** The speech window belongs to another app, mostly Google. If that one may not use the microphone, say so and show where to change it. */
+    private boolean deaf(Intent speech) {
+        android.content.pm.PackageManager all = getPackageManager();
+        android.content.pm.ResolveInfo who = all.resolveActivity(speech, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        if (who == null || who.activityInfo == null || "android".equals(who.activityInfo.packageName)) return false;
+        String app = who.activityInfo.packageName;
+        try {
+            String[] asks = all.getPackageInfo(app, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions;
+            if (asks == null || !Arrays.asList(asks).contains(android.Manifest.permission.RECORD_AUDIO)) return false;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+        if (all.checkPermission(android.Manifest.permission.RECORD_AUDIO, app) == android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+        CharSequence name = who.activityInfo.applicationInfo.loadLabel(all);
+        new AlertDialog.Builder(this).setTitle(name + " may not use the microphone")
+            .setMessage("Bob listens with the speech window of " + name + ". Open its settings, then Permissions > Microphone > Allow. Or just type.")
+            .setPositiveButton("Open settings", (d, w) -> startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", app, null))))
+            .setNegativeButton("Type", (d, w) -> {
+                if (box != null) box.requestFocus();
+            }).show();
+        return true;
     }
 
     @Override
@@ -610,7 +634,7 @@ public class MainActivity extends Activity {
         chips.removeAllViews();
         String[][] all = asks ? new String[][] {{"Yes", "yes"}, {"No", "no"}}
             : shutting ? new String[][] {{"Cancel shutdown", "cancel shutdown"}}
-            : new String[][] {{"Pause", "pause"}, {"Shut down", "shut down"}, {"Quieter", "volume down"}, {"Louder", "volume up"}, {"Mute", "mute"}, {"YouTube", "open youtube"}, {"Prayer times", "prayer times"}};
+            : new String[][] {{"Pause", "pause"}, {"Shut down", "shut down"}, {"Quieter", "volume down"}, {"Louder", "volume up"}, {"Mute", "mute"}, {"YouTube", "open youtube"}, TimeZone.getDefault().getOffset(System.currentTimeMillis()) == 6 * 3_600_000 ? new String[] {"Prayer times", "prayer times"} : new String[] {"Weather", "how's the weather"}};
         for (String[] one : all) {
             TextView t = text(one[0], 13, R.color.blue, false);
             t.setBackground(round(R.color.field, 16));
@@ -792,7 +816,7 @@ public class MainActivity extends Activity {
             toggle(box, s, "wake", "Listen for \u201cHey Bob\u201d", "At the PC, while all of him is open");
             toggle(box, s, "popup", "Come up when I call him", "");
             toggle(box, s, "bangla", "Bangla commands", "");
-            choice(box, s, "main_browser", "Browser", new String[][] {{"brave", "Brave"}, {"edge", "Edge"}});
+            choice(box, s, "main_browser", "Browser", new String[][] {{"windows", "The one Windows uses"}, {"brave", "Brave"}, {"edge", "Edge"}});
             choice(box, s, "video", "Videos open", new String[][] {{"full", "Full screen"}, {"window", "In a window"}, {"corner", "In the corner"}});
         }
         thisPhone();

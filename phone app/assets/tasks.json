@@ -49,11 +49,11 @@
 "One folder up"
 ],
 [
-"Go into thesis",
+"Go into photos",
 "A folder inside this one"
 ],
 [
-"Open the folder thesis",
+"Open the folder photos",
 "Any folder, searched by name"
 ],
 [
@@ -715,7 +715,7 @@
 ],
 "Notes": [
 [
-"Note that the exam is on Monday",
+"Note that the meeting is on Monday",
 "Kept in a text file on this PC"
 ],
 [
@@ -753,8 +753,8 @@
 "Google News"
 ],
 [
-"Weather in Dhaka",
-"Any place"
+"Weather in …",
+"Any city or country"
 ],
 [
 "What does ambitious mean",
@@ -781,8 +781,8 @@
 "Google"
 ],
 [
-"Get Claude here",
-"Copies your question and opens Claude"
+"Ask Claude",
+"Say your question next. It is copied, and Claude opens to paste it"
 ],
 [
 "Open YouTube",
@@ -868,7 +868,7 @@
 ],
 [
 "Bob নামাজ কয়টায়",
-"Today's prayer times for Dhaka"
+"Today's prayer times, for your city"
 ],
 [
 "Bob গান থামাও",
@@ -1030,7 +1030,7 @@
 ],
 [
 "Prayer times",
-"Today's prayer times for Dhaka"
+"Today, for your city. Choose it under System"
 ],
 [
 "Shut up",

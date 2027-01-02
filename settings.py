@@ -11,7 +11,7 @@ DEFAULTS = {
     "game": "", "button": True, "button_x": None, "button_y": None,
     "look": "auto", "big_ear": False, "rest": 30,
     "popup": True, "whisper": False,
-    "bangla": True, "main_browser": "brave", "video": "full",
+    "bangla": True, "main_browser": "windows", "video": "full", "city": "",
     "set_up": False,  # True once the first-start page is done
 }
 

@@ -173,7 +173,7 @@ def _(m):
     return TOP if folder.parent == folder else go(folder.parent, window)
 
 
-@skill(FILES, "Go into thesis", "A folder inside this one", r"(?:go|move|get) (?:in ?to|inside|in) (?:the )?(.+?)(?: folder)?")
+@skill(FILES, "Go into photos", "A folder inside this one", r"(?:go|move|get) (?:in ?to|inside|in) (?:the )?(.+?)(?: folder)?")
 def _(m):
     window, folder = where()
     if folder and folder.is_dir():
@@ -194,7 +194,7 @@ def open_folder(name, least=0.72):
     return go(found, window) if found else NO_FOLDER
 
 
-@skill(FILES, "Open the folder thesis", "Any folder, searched by name",
+@skill(FILES, "Open the folder photos", "Any folder, searched by name",
        rf"{OPEN} (?:my |the |a )?folder (?:called |named )?(.+)|{OPEN} (?:my |the )?(.+) folder")
 def _(m):
     return open_folder(m[1] or m[2])
@@ -1063,7 +1063,7 @@ def notes():
         return []
 
 
-@skill(NOTES, "Note that the exam is on Monday", "Kept in a text file on this PC", r"(?:make a |take a )?note(?: that| down)? (?!s\b)(.+)|write down (.+)")
+@skill(NOTES, "Note that the meeting is on Monday", "Kept in a text file on this PC", r"(?:make a |take a )?note(?: that| down)? (?!s\b)(.+)|write down (.+)")
 def _(m):
     with NOTE_FILE.open("a", encoding="utf-8") as file:
         file.write(f"{time.strftime('%Y-%m-%d %H:%M')}  {m[1] or m[2]}\n")
@@ -1113,7 +1113,7 @@ web("Directions to the airport", "Google Maps", r"(?:get |show me )?(?:direction
 web("Translate good night", "Google Translate", r"translate (.+)", "https://translate.google.com/?op=translate&text=")
 web("Show me pictures of cats", "Google Images", r"(?:show me |search |find )?(?:pictures|images|photos) of (.+)", "https://www.google.com/search?udm=2&q=")
 web("News about football", "Google News", r"(?:show me |what(?:'s| is) |get me )?(?:the )?news (?:about|on) (.+)", "https://news.google.com/search?q=")
-web("Weather in Dhaka", "Any place", r"(?:what(?:'s| is) |how(?:'s| is) )?(?:the )?weather (?:in|for|like in) (.+)", "https://www.google.com/search?q=weather+")
+web("Weather in …", "Any city or country", r"(?:what(?:'s| is) |how(?:'s| is) )?(?:the )?weather (?:in|for|like in) (.+)", "https://www.google.com/search?q=weather+")
 web("What does ambitious mean", "Its meaning", r"what does (.+) mean|(?:define|meaning of) (.+)", "https://www.google.com/search?q=define+")
 web("Search GitHub for snake game", "Projects", r"(?:search )?git ?hub for (.+)", "https://github.com/search?q=")
 web("Search Amazon for headphones", "Shop", r"(?:search )?amazon for (.+)|(?:search for |find )?(.+) on amazon", "https://www.amazon.com/s?k=")
@@ -1153,7 +1153,7 @@ older("Lists and reminders", ("Add milk to my list", "Your to-do list"), ("What'
       ("Remind me at 5 30 pm to call home", "At a time"), ("Remind me to stretch in 20 minutes", "Or after a while"),
       ("What are my reminders", "What is waiting"), ("Cancel my reminders", "All of them"))
 older(FUN, ("What is 25 times 4", "Sums"), ("What is 15 percent of 80", "Percent"), ("Square root of 144", "Roots"))
-older(SEARCH, ("Search for black holes", "Google"), ("Get Claude here", "Copies your question and opens Claude"),
+older(SEARCH, ("Search for black holes", "Google"), ("Ask Claude", "Say your question next. It is copied, and Claude opens to paste it"),
       ("Open YouTube", "And Gmail, GitHub, Netflix, WhatsApp, Reddit and more"), ("Close YouTube", "Closes that tab"))
 older(APPS, ("Open the game", "The one you chose under System"), ("Close the game", "Asks it to close"))
 WHISPER = r"(?:whisper(?:ing|ed)?|wisper|whispers|silent) ?(?:mode|mod|mood)"
@@ -1176,7 +1176,7 @@ def whisper_off(found):
     return random.choice(jobs.YES)
 
 
-older("Bob himself", ("Quit Bob", "Bob closes completely. Or press Ctrl + Alt + B"), ("Good night", "The same, before bed"), ("Prayer times", "Today's prayer times for Dhaka"), ("Shut up", "Works on, without talking"), ("Talk again", "And back"),
+older("Bob himself", ("Quit Bob", "Bob closes completely. Or press Ctrl + Alt + B"), ("Good night", "The same, before bed"), ("Prayer times", "Today, for your city. Choose it under System"), ("Shut up", "Works on, without talking"), ("Talk again", "And back"),
       ("Open YouTube and then take a screenshot", "Several jobs in one sentence"))
 
 SILENT = {WINDOWS, WEB, KEYBOARD, PAGES}
@@ -1222,7 +1222,7 @@ def sayings():
 
 
 # Commands that take whatever you say after them, so they can take a sentence that was meant for another one
-LOOSE = {"Go into thesis", "Open the folder thesis", "Open the file report", "Find files called budget", "Run Spotify", "Switch to Chrome", "Brightness 60",
+LOOSE = {"Go into photos", "Open the folder photos", "Open the file report", "Find files called budget", "Run Spotify", "Switch to Chrome", "Brightness 60",
          "Type good morning", "Say good evening everyone", "What is 5 miles in kilometers", "Close Notepad", "Open the screenshots folder"}
 EXACT = [s for s in FIRST if s.say not in LOOSE]
 FIRST.sort(key=lambda s: s.say in LOOSE)

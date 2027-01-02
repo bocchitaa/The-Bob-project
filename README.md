@@ -44,9 +44,12 @@ Only use a voice you're allowed to use.
 
 **Videos** open big, in a smaller window or in a corner. Pick one under System, or say "play ... in a window".
 
+**Web pages** open in the browser Windows uses. You can pick another one under System.
+
 ## Bangla
 Bob knows short Bangla commands, listed on the Tasks page under "বাংলা". Polite ones work too: "Bob, একটু সাউন্ড বাড়িয়ে দিন".
-"Bob নামাজ কয়টায়" shows today's prayer times for Dhaka. They're worked out from the sun, so your mosque may differ.
+"Bob নামাজ কয়টায়" shows today's prayer times for your city. Choose it in his window under System.
+They're worked out from the sun and follow the clock of your PC, so your mosque may differ.
 
 If he misses "বব", press Print Screen and say the command without his name.
 
@@ -77,6 +80,8 @@ No camera? Click Copy next to the code, send it to your phone and tap **Paste** 
 
 The app is new and has only run on my own phone so far. Whoever holds your unlocked phone can give your PC commands.
 You can remove a phone on the same page.
+
+Talking in the app uses Google's speech window. If that isn't allowed to use the microphone, the app shows you where to change it.
 
 ## Build him from the code
 Download the code, put the folder where it can stay and double-click **Install Bob.bat**. It needs Python 3.11 or newer.

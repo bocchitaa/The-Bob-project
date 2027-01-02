@@ -26,7 +26,7 @@ CODE_LASTS = 10 * 60             # seconds a code can be used
 QUIET = 5 * 60                       # seconds without a word until the small Bob leaves
 # What the phone may change, and to what
 CHOICES = {"volume": range(101), "whisper": (0, 1), "greeting": (0, 1), "wake": (0, 1), "popup": (0, 1), "bangla": (0, 1),
-           "main_browser": ("brave", "edge"), "video": ("full", "window", "corner")}
+           "main_browser": ("windows", "brave", "edge"), "video": ("full", "window", "corner")}
 
 
 def read():

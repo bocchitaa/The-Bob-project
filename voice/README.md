@@ -83,7 +83,7 @@ The replies you hear most. He picks one from each group.
 | No there is no internet right now.wav   | No, there is no internet right now.    | "Is the internet working?" No                              |
 | There is no text on the clipboard.wav   | There is no text on the clipboard.     | "Read the clipboard", but nothing is copied                |
 | This is the top sir.wav                 | This is the top, sir.                  | "Go up" in a folder, but there is no higher one            |
-| What do you want to ask.wav             | What do you want to ask?               | "Get Claude here": he waits for your question              |
+| What do you want to ask.wav             | What do you want to ask?               | "Ask Claude": he waits for your question                   |
 | Its copied Paste it and press enter.wav | It's copied. Paste it and press enter. | Your question is copied for Claude                         |
 | What volume would you like sir.wav      | What volume would you like, sir?       | You did not say how loud                                   |
 | Sorry say that again.wav                | Sorry, say that again?                 | He did not understand you                                  |

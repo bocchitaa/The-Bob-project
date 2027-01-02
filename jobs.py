@@ -23,7 +23,7 @@ import tasks
 # Put your game's full path between the quotes.
 # Example: r"C:\Games\MyGame\game.exe"
 GAME_PATH = r""
-BROWSER = "brave"           # or "edge". The Bangla commands always use Edge. The settings window changes these.
+BROWSER = "windows"         # the one Windows uses, or "brave" or "edge". The Bangla commands always use Edge. The settings window changes these.
 VIDEO = "full"              # how a video opens: "full" (a maximised window), "window" or "corner"
 
 SHOT_FOLDER = Path.home() / "Pictures" / "BOB"
@@ -205,9 +205,9 @@ def set_volume(command):
     level = to_number(" ".join(w for w in after if w in number_words or w.isdigit()))
 
     brave = []
-    if re.search(r"\b(brave|browser|edge)\b", command):
+    if re.search(r"\b(brave|browser|edge|chrome|firefox)\b", command):
         brave = [s.SimpleAudioVolume for s in AudioUtilities.GetAllSessions()
-                 if s.Process and s.Process.name().lower() in ("brave.exe", "msedge.exe")]
+                 if s.Process and s.Process.name().lower() in BROWSERS]
         if not brave:
             return NO_BRAVE
         now = brave[0].GetMasterVolume()
@@ -239,20 +239,42 @@ def set_volume(command):
 WHERE = {"edge": "Microsoft/Edge/Application/msedge.exe", "brave": "BraveSoftware/Brave-Browser/Application/brave.exe"}
 
 
-def find_browser(first=None):
-    # This one, or the one you chose, or else the other one
-    for name in sorted(WHERE, key=lambda n: n != (first or BROWSER)):
+def windows_browser():
+    # The program that Windows opens web pages with, or None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice") as key:
+            kind = winreg.QueryValueEx(key, "ProgId")[0]
+        command = winreg.QueryValue(winreg.HKEY_CLASSES_ROOT, kind + r"\shell\open\command")
+        exe = re.match(r'"([^"]+\.exe)"|(\S+\.exe)', command, re.IGNORECASE)
+        exe = exe and (exe[1] or exe[2])
+        return exe if exe and os.path.isfile(exe) else None
+    except (ImportError, OSError):
+        return None
+
+
+def find_browser(first=None, video=False):
+    # This one, or the one you chose, or the one of Windows. A video needs a window without tabs: only Brave and Edge are asked for that
+    usual = windows_browser()
+    places = {usual and Path(usual).name.lower(): usual}
+    for name in WHERE:
         for place in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
             exe = Path(os.environ.get(place) or "nowhere") / WHERE[name]
             if exe.is_file():
-                return str(exe)
-    return None
+                places[name] = str(exe)
+                break
+    chosen = places.get(first or BROWSER)
+    if chosen:
+        return chosen
+    if usual and (not video or Path(usual).name.lower() in ("brave.exe", "msedge.exe")):
+        return usual
+    return places.get("edge") or places.get("brave")
 
 
 def open_page(url, full=False, browser=None):
     exe = find_browser(browser)
     if not exe:
-        webbrowser.open(url)  # neither is there: use the normal browser
+        webbrowser.open(url)  # none was found: Windows may know better
     elif not full:
         subprocess.Popen([exe, url])
     else:
@@ -377,7 +399,7 @@ def open_player(url, how=None, browser=None):
     if pip or playing_a_game():
         how = "corner"
     pip = how == "corner"
-    exe = find_browser(browser)
+    exe = find_browser(browser, video=True)
     if not exe:
         webbrowser.open(url, autoraise=False)
         return
@@ -885,7 +907,7 @@ def clean(heard):
 
 
 # Commands with fixed words. A near miss ("open lead code") is matched to one of these.
-KNOWN = ("open calculator", "take a screenshot", "open leetcode", "get claude here",
+KNOWN = ("open calculator", "take a screenshot", "open leetcode", "ask claude", "get claude here",
          "open the game", "volume up", "volume down", "open the screenshot",
          "search my screen", "stop the music", "pause the music", "resume the music",
          *("open " + name for name in SITES))
@@ -972,8 +994,12 @@ def special(command):
         return random.choice(ON_IT)
     if command in ("prayer times", "prayer time", "namaz times", "namaz time"):
         import prayer
+        import settings
+        city = prayer.city(settings.load()["city"])
+        if not city:
+            return "Choose your city in my window first, under System."
         page = paths.DATA / "prayer.html"
-        page.write_text(prayer.page(), encoding="utf-8")
+        page.write_text(prayer.page(city), encoding="utf-8")
         open_page(page.as_uri(), True, "edge")
         return random.choice(ON_IT)
     if command in ("good night", "goodnight", "good night bob") or command in LEAVE:
@@ -1063,7 +1089,7 @@ def _run(command):
             return move_video(command)
         off = re.match(r"(close|stop|exit|quit|turn off|remove|disable)\b|.* off$", command)
         return picture_in_picture(False if off else not pip)
-    if command in ("get claude here", "get cloud here", "get clawed here"):
+    if command in ("ask claude", "ask cloud", "get claude here", "get cloud here", "get clawed here"):
         waiting_for_claude = True
         return ASK
     if re.fullmatch(r"(stop|close)( the)?( music| song| video)?", command):
